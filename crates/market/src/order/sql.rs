@@ -3,3 +3,4 @@ pub(crate) const INSERT_ORDER_QUERY: &str = include_str!("sql/insert_order.sql")
 pub(crate) const SELECT_MATCHING_OPPOSITES_QUERY: &str =
     include_str!("sql/select_matching_opposites.sql");
 pub(crate) const UPDATE_ORDER_QUERY: &str = include_str!("sql/update_order.sql");
+pub(crate) const GET_ORDER_QUERY: &str = include_str!("sql/get_order.sql");

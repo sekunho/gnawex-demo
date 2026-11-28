@@ -1,5 +1,5 @@
 use deadpool_sqlite::rusqlite::{self, ToSql, Transaction};
-use model::OrderId;
+use model::{MatchedTrade, OrderId};
 
 pub struct CreateTrade {
     pub buy_order_id: OrderId,
@@ -20,4 +20,13 @@ pub fn create(txn: &Transaction<'_>, trades: &[CreateTrade]) -> Result<(), rusql
         statement.execute(params)?;
     }
     Ok(())
+}
+
+pub fn list_by_order(
+    txn: &Transaction<'_>,
+    order_id: OrderId,
+) -> Result<Vec<MatchedTrade>, rusqlite::Error> {
+    let mut statement = txn.prepare_cached(super::sql::LIST_TRADES_BY_ORDER_QUERY)?;
+    let rows = statement.query_map([order_id], |row| MatchedTrade::try_from(row))?;
+    rows.collect()
 }

@@ -1,6 +1,6 @@
 use database::error::DbError;
 use deadpool_sqlite::rusqlite::{self, TransactionBehavior};
-use model::{OrderId, OrderType};
+use model::{Item, MatchedTrade, Order, OrderId, OrderType};
 
 use super::repository::{self, CreateOrder, GetMatchingOpposites, UpdateOrder};
 use crate::trade::repository::{self as trade_repository, CreateTrade};
@@ -81,4 +81,27 @@ pub async fn create(
         .await??;
 
     Ok(order_id)
+}
+
+pub async fn get(
+    db_handle: &su_sqlite::handle::Handle,
+    query: repository::GetOrder,
+) -> Result<Option<(Order, Item, Vec<MatchedTrade>)>, DbError> {
+    let conn = db_handle.get_read_conn().await?;
+    let order = conn
+        .interact(
+            move |conn| -> Result<Option<(Order, Item, Vec<MatchedTrade>)>, rusqlite::Error> {
+                let txn = conn.transaction()?;
+                let Some(order) = repository::get(&txn, &query)? else {
+                    return Ok(None);
+                };
+                let Some(item) = crate::item::repository::get(&txn, order.item_id)? else {
+                    return Ok(None);
+                };
+                let trades = trade_repository::list_by_order(&txn, order.order_id)?;
+                Ok(Some((order, item, trades)))
+            },
+        )
+        .await??;
+    Ok(order)
 }

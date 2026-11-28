@@ -1,4 +1,4 @@
-use deadpool_sqlite::rusqlite::{self, ToSql, Transaction};
+use deadpool_sqlite::rusqlite::{self, OptionalExtension, ToSql, Transaction};
 use model::{ItemId, Order, OrderId, OrderType, PooledOrder, UserId};
 
 pub struct CreateOrder {
@@ -77,4 +77,17 @@ pub fn update(txn: &Transaction<'_>, orders: &[UpdateOrder]) -> Result<(), rusql
         statement.execute(params)?;
     }
     Ok(())
+}
+
+pub struct GetOrder {
+    pub order_id: OrderId,
+    pub user_id: UserId,
+}
+
+pub fn get(txn: &Transaction<'_>, query: &GetOrder) -> Result<Option<Order>, rusqlite::Error> {
+    let mut statement = txn.prepare_cached(super::sql::GET_ORDER_QUERY)?;
+    let params: [&dyn ToSql; 2] = [&query.order_id, &query.user_id];
+    statement
+        .query_row(params, |row| Order::try_from(row))
+        .optional()
 }
