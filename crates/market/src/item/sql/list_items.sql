@@ -1,1 +1,2 @@
-SELECT * FROM item ORDER BY item_id;
+SELECT * FROM item
+ORDER BY item_id;

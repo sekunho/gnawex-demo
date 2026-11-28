@@ -1,8 +1,9 @@
 SELECT
-    ROUND(CAST(batch_price AS REAL) / batch_size, 2) AS price,
-    SUM(remaining_item_quantity) AS quantity
+  round(cast(batch_price AS REAL) / batch_size, 2) AS price,
+  sum(remaining_item_quantity) AS quantity
 FROM "order"
-WHERE item_id = ?1
+WHERE
+  item_id = ?1
   AND type = ?2
   AND completed_at IS NULL
   AND cancelled_at IS NULL
