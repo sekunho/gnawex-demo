@@ -295,8 +295,18 @@ pub struct ItemOrders {
 pub struct TradeId(i64);
 
 impl TradeId {
+    pub fn new(id: i64) -> Self {
+        Self(id)
+    }
+
     pub fn as_i64(self) -> i64 {
         self.0
+    }
+}
+
+impl ToSql for TradeId {
+    fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
+        self.0.to_sql()
     }
 }
 

@@ -28,6 +28,10 @@ impl HandlerEnv {
                 routing::get(order::handler::get_order::run),
             )
             .route("/trades", routing::get(trade::handler::get_trades::run))
+            .route(
+                "/trades/{trade_id}/confirm",
+                routing::post(trade::handler::post_trade_confirm::run),
+            )
             .with_state(Arc::new(self))
     }
 }

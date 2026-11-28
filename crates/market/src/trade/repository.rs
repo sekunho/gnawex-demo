@@ -1,5 +1,5 @@
 use deadpool_sqlite::rusqlite::{self, ToSql, Transaction};
-use model::{MatchedTrade, OrderId, UserId};
+use model::{MatchedTrade, OrderId, TradeId, UserId};
 
 pub struct CreateTrade {
     pub buy_order_id: OrderId,
@@ -38,4 +38,16 @@ pub fn list_by_user(
     let mut statement = txn.prepare_cached(super::sql::LIST_TRADES_BY_USER_QUERY)?;
     let rows = statement.query_map([user_id], |row| MatchedTrade::try_from(row))?;
     rows.collect()
+}
+
+pub struct ConfirmTrade {
+    pub trade_id: TradeId,
+    pub user_id: UserId,
+}
+
+pub fn confirm(txn: &Transaction<'_>, confirm: &ConfirmTrade) -> Result<bool, rusqlite::Error> {
+    let mut statement = txn.prepare_cached(super::sql::CONFIRM_TRADE_QUERY)?;
+    let params: [&dyn ToSql; 2] = [&confirm.trade_id, &confirm.user_id];
+    let updated = statement.execute(params)?;
+    Ok(updated > 0)
 }

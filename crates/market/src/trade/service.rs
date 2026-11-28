@@ -17,3 +17,19 @@ pub async fn list(
         .await??;
     Ok(trades)
 }
+
+pub async fn confirm(
+    db_handle: &su_sqlite::handle::Handle,
+    confirm: repository::ConfirmTrade,
+) -> Result<bool, DbError> {
+    let conn = db_handle.get_write_conn().await?;
+    let confirmed = conn
+        .interact(move |conn| -> Result<bool, rusqlite::Error> {
+            let txn = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+            let confirmed = repository::confirm(&txn, &confirm)?;
+            txn.commit()?;
+            Ok(confirmed)
+        })
+        .await??;
+    Ok(confirmed)
+}
