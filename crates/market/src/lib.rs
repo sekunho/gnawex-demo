@@ -28,6 +28,10 @@ impl HandlerEnv {
                 "/orders/{order_id}",
                 routing::get(order::handler::get_order::run),
             )
+            .route(
+                "/orders/{order_id}/cancel",
+                routing::post(order::handler::post_order_cancel::run),
+            )
             .route("/trades", routing::get(trade::handler::get_trades::run))
             .route(
                 "/trades/{trade_id}/confirm",

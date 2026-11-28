@@ -105,3 +105,19 @@ pub async fn get(
         .await??;
     Ok(order)
 }
+
+pub async fn cancel(
+    db_handle: &su_sqlite::handle::Handle,
+    cancel: repository::CancelOrder,
+) -> Result<bool, DbError> {
+    let conn = db_handle.get_write_conn().await?;
+    let cancelled = conn
+        .interact(move |conn| -> Result<bool, rusqlite::Error> {
+            let txn = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            let cancelled = repository::cancel(&txn, &cancel)?;
+            txn.commit()?;
+            Ok(cancelled)
+        })
+        .await??;
+    Ok(cancelled)
+}

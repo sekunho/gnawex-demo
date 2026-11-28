@@ -91,3 +91,15 @@ pub fn get(txn: &Transaction<'_>, query: &GetOrder) -> Result<Option<Order>, rus
         .query_row(params, |row| Order::try_from(row))
         .optional()
 }
+
+pub struct CancelOrder {
+    pub order_id: OrderId,
+    pub user_id: UserId,
+}
+
+pub fn cancel(txn: &Transaction<'_>, cancel: &CancelOrder) -> Result<bool, rusqlite::Error> {
+    let mut statement = txn.prepare_cached(super::sql::CANCEL_ORDER_QUERY)?;
+    let params: [&dyn ToSql; 2] = [&cancel.order_id, &cancel.user_id];
+    let updated = statement.execute(params)?;
+    Ok(updated > 0)
+}
