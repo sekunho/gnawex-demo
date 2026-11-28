@@ -38,6 +38,12 @@ main > form {
   max-width: 24rem;
 }
 
+.brand img {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
 .item-header {
   display: flex;
   align-items: center;

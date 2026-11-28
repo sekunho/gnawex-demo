@@ -45,13 +45,14 @@ pub fn base_layout(page: BaseLayout) -> Markup {
                 meta name="viewport" content="width=device-width, initial-scale=1.0";
                 meta name="color-scheme" content="light dark";
                 title { "GNAWEX | " (page.title) }
+                link rel="icon" type="image/svg+xml" href="/assets/images/gnawex-logo.svg";
                 link rel="stylesheet" href=(static_asset!("app.css"));
             }
             body {
                 header.container {
                     nav {
                         ul {
-                            li { strong { "GNAWEX" } }
+                            li { a.brand href="/" { img src="/assets/images/gnawex-logo.svg" alt="GNAWEX" width="40" height="40"; } }
                         }
                         ul {
                             (nav_item(page.nav, Nav::Catalog, "/", "Catalog"))
