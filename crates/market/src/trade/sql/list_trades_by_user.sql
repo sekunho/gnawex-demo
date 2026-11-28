@@ -5,7 +5,8 @@ SELECT
     CASE WHEN bo.user_id = ?1 THEN t.buy_order_id ELSE t.sell_order_id END AS order_id,
     CASE WHEN bo.user_id = ?1 THEN 'buy' ELSE 'sell' END AS order_type,
     CASE WHEN bo.user_id = ?1 THEN su.username ELSE bu.username END AS counterparty_username,
-    CASE WHEN bo.user_id = ?1 THEN su.hunter_snuid ELSE bu.hunter_snuid END AS counterparty_hunter_snuid
+    CASE WHEN bo.user_id = ?1 THEN su.hunter_snuid ELSE bu.hunter_snuid END AS counterparty_hunter_snuid,
+    EXISTS (SELECT 1 FROM dispute d WHERE d.trade_id = t.trade_id) AS disputed
 FROM trade t
 JOIN "order" bo ON bo.order_id = t.buy_order_id
 JOIN "order" so ON so.order_id = t.sell_order_id

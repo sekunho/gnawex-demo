@@ -6,3 +6,4 @@
 20261128164513_add_items 2026-11-28T15:45:16Z sekun <sekun@blaziken> # Add item table
 20261128172702_add_orders 2026-11-28T16:27:06Z sekun <sekun@blaziken> # Add order table
 20261128180829_add_trades 2026-11-28T17:08:33Z sekun <sekun@blaziken> # Add trade table
+20261128182810_add_disputes 2026-11-28T17:28:14Z sekun <sekun@blaziken> # Add dispute table

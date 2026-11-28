@@ -355,6 +355,7 @@ pub struct MatchedTrade {
     pub order_type: OrderType,
     pub counterparty_username: String,
     pub counterparty_hunter_snuid: String,
+    pub disputed: bool,
 }
 
 impl TryFrom<&rusqlite::Row<'_>> for MatchedTrade {
@@ -369,6 +370,7 @@ impl TryFrom<&rusqlite::Row<'_>> for MatchedTrade {
             order_type: row.get("order_type")?,
             counterparty_username: row.get("counterparty_username")?,
             counterparty_hunter_snuid: row.get("counterparty_hunter_snuid")?,
+            disputed: row.get("disputed")?,
         })
     }
 }

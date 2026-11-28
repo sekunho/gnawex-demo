@@ -1,3 +1,4 @@
+pub mod dispute;
 pub mod item;
 pub mod order;
 pub mod trade;
@@ -31,6 +32,10 @@ impl HandlerEnv {
             .route(
                 "/trades/{trade_id}/confirm",
                 routing::post(trade::handler::post_trade_confirm::run),
+            )
+            .route(
+                "/trades/{trade_id}/report",
+                routing::post(dispute::handler::post_trade_report::run),
             )
             .with_state(Arc::new(self))
     }

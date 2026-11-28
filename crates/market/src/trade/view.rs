@@ -17,6 +17,7 @@ pub(crate) fn status(trade: &MatchedTrade) -> &'static str {
         trade.trade.seller_received_at,
     ) {
         (Some(_), Some(_)) => "Settled",
+        _ if trade.disputed => "Disputed",
         (Some(_), None) => "Waiting on seller",
         (None, Some(_)) => "Waiting on buyer",
         (None, None) => "Waiting on both",
@@ -41,6 +42,7 @@ pub fn index(current_user: Option<model::User>, trades: &[MatchedTrade]) -> Mark
                         th { "Quantity" }
                         th { "Total (SB)" }
                         th { "Status" }
+                        th {}
                         th {}
                     }
                 }
@@ -69,6 +71,14 @@ pub fn index(current_user: Option<model::User>, trades: &[MatchedTrade]) -> Mark
                                 } @else {
                                     form method="post" action={ "/trades/" (trade.trade.trade_id.as_i64()) "/confirm" } {
                                         button type="submit" { "I received it" }
+                                    }
+                                }
+                            }
+                            td {
+                                @let settled = trade.trade.buyer_received_at.is_some() && trade.trade.seller_received_at.is_some();
+                                @if !settled && !trade.disputed {
+                                    form method="post" action={ "/trades/" (trade.trade.trade_id.as_i64()) "/report" } {
+                                        button.secondary.outline type="submit" { "Report a problem" }
                                     }
                                 }
                             }
