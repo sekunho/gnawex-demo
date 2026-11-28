@@ -27,6 +27,7 @@ impl HandlerEnv {
                 "/orders/{order_id}",
                 routing::get(order::handler::get_order::run),
             )
+            .route("/trades", routing::get(trade::handler::get_trades::run))
             .with_state(Arc::new(self))
     }
 }

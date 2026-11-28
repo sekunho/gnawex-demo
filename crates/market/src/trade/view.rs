@@ -1,5 +1,6 @@
+use html::{BaseLayout, Nav, base_layout};
 use maud::{Markup, html};
-use model::MatchedTrade;
+use model::{MatchedTrade, OrderType};
 
 pub(crate) fn counterparty(trade: &MatchedTrade) -> Markup {
     html! {
@@ -20,4 +21,61 @@ pub(crate) fn status(trade: &MatchedTrade) -> &'static str {
         (None, Some(_)) => "Waiting on buyer",
         (None, None) => "Waiting on both",
     }
+}
+
+pub fn index(current_user: Option<model::User>, trades: &[MatchedTrade]) -> Markup {
+    base_layout(BaseLayout {
+        title: "My trades",
+        nav: Nav::Trades,
+        current_user,
+        sidebar: None,
+        body: html! {
+            h1 { "My trades" }
+            table {
+                thead {
+                    tr {
+                        th { "Trade" }
+                        th { "Item" }
+                        th { "Side" }
+                        th { "With" }
+                        th { "Quantity" }
+                        th { "Total (SB)" }
+                        th { "Status" }
+                        th {}
+                    }
+                }
+                tbody {
+                    @for trade in trades {
+                        @let confirmed = match trade.order_type {
+                            OrderType::Buy => trade.trade.buyer_received_at.is_some(),
+                            OrderType::Sell => trade.trade.seller_received_at.is_some(),
+                        };
+                        tr {
+                            td { a href={ "/orders/" (trade.order_id.as_i64()) } { (trade.trade.trade_id.as_i64()) } }
+                            td { a href={ "/items/" (trade.item_id.as_i64()) } { (trade.item_name) } }
+                            td {
+                                @match trade.order_type {
+                                    OrderType::Buy => "Buy",
+                                    OrderType::Sell => "Sell",
+                                }
+                            }
+                            td { (counterparty(trade)) }
+                            td { (trade.trade.item_quantity) }
+                            td { (trade.trade.total_price) }
+                            td { (status(trade)) }
+                            td {
+                                @if confirmed {
+                                    "Confirmed"
+                                } @else {
+                                    form method="post" action={ "/trades/" (trade.trade.trade_id.as_i64()) "/confirm" } {
+                                        button type="submit" { "I received it" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+    })
 }
