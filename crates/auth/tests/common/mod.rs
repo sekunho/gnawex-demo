@@ -43,7 +43,7 @@ pub fn database(name: &str) -> (PathBuf, SqliteBackend) {
         .to_string();
 
     conn.execute(
-        "INSERT INTO user (user_id, username, password_hash) VALUES (?1, ?2, ?3)",
+        "INSERT INTO user (user_id, hunter_snuid, username, password_hash) VALUES (?1, '1', ?2, ?3)",
         rusqlite::params![1_i64, USERNAME, hash],
     )
     .unwrap();

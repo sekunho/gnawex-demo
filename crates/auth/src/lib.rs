@@ -357,7 +357,7 @@ mod tests {
     fn session_round_trips_against_its_user() {
         let conn = migrated();
         conn.execute(
-            "INSERT INTO user (user_id, username, password_hash) VALUES (1, 'alice', '$argon2id$x')",
+            "INSERT INTO user (user_id, hunter_snuid, username, password_hash) VALUES (1, '1', 'alice', '$argon2id$x')",
             [],
         )
         .unwrap();
@@ -387,7 +387,7 @@ mod tests {
         let conn = migrated();
         conn.pragma_update(None, "foreign_keys", true).unwrap();
         conn.execute(
-            "INSERT INTO user (user_id, username, password_hash) VALUES (1, 'alice', '$argon2id$x')",
+            "INSERT INTO user (user_id, hunter_snuid, username, password_hash) VALUES (1, '1', 'alice', '$argon2id$x')",
             [],
         )
         .unwrap();
@@ -414,7 +414,7 @@ mod tests {
         let conn = migrated();
         conn.pragma_update(None, "foreign_keys", true).unwrap();
         conn.execute(
-            "INSERT INTO user (user_id, username, password_hash) VALUES (1, 'alice', '$argon2id$x')",
+            "INSERT INTO user (user_id, hunter_snuid, username, password_hash) VALUES (1, '1', 'alice', '$argon2id$x')",
             [],
         )
         .unwrap();
