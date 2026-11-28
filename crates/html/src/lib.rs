@@ -34,14 +34,14 @@ pub fn base_layout(title: &str, nav: Nav, sidebar: Option<Markup>, body: Markup)
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1.0";
                 meta name="color-scheme" content="light dark";
-                title { "Brand | " (title) }
+                title { "GNAWEX | " (title) }
                 link rel="stylesheet" href=(static_asset!("app.css"));
             }
             body {
                 header.container {
                     nav {
                         ul {
-                            li { strong { "Brand" } }
+                            li { strong { "GNAWEX" } }
                         }
                         ul {
                             (nav_item(nav, Nav::Catalog, "/", "Catalog"))

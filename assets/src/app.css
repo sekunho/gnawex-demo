@@ -38,6 +38,33 @@ main > form {
   max-width: 24rem;
 }
 
+.item-header {
+  display: flex;
+  align-items: center;
+  gap: var(--pico-spacing);
+  margin-bottom: var(--pico-block-spacing-vertical);
+}
+
+.item-header img {
+  width: 4rem;
+  height: 4rem;
+}
+
+.item-header h1 {
+  margin-bottom: 0;
+}
+
+form.order-form .grid {
+  align-items: end;
+}
+
+form.order-form label,
+form.order-form input,
+form.order-form select,
+form.order-form button {
+  margin-bottom: 0;
+}
+
 th.right-align,
 td.right-align {
   text-align: right;

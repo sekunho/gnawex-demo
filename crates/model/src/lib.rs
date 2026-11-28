@@ -17,15 +17,82 @@ pub struct Item {
     pub item_type: String,
     pub name: String,
     pub slug: String,
-    pub classification: String,
+    pub classification: Classification,
     pub thumbnail: String,
     pub mousehunt_wiki_link: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Classification {
+    Bait,
+    Collectible,
+    Convertible,
+    CraftingItem,
+    MessageItem,
+    Potion,
+    Skin,
+    Stat,
+    Trinket,
+    Weapon,
+}
+
+impl Classification {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Classification::Bait => "bait",
+            Classification::Collectible => "collectible",
+            Classification::Convertible => "convertible",
+            Classification::CraftingItem => "crafting_item",
+            Classification::MessageItem => "message_item",
+            Classification::Potion => "potion",
+            Classification::Skin => "skin",
+            Classification::Stat => "stat",
+            Classification::Trinket => "trinket",
+            Classification::Weapon => "weapon",
+        }
+    }
+}
+
+impl std::fmt::Display for Classification {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl ToSql for Classification {
+    fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
+        Ok(rusqlite::types::ToSqlOutput::Borrowed(
+            rusqlite::types::ValueRef::Text(self.as_str().as_bytes()),
+        ))
+    }
+}
+
+impl FromSql for Classification {
+    fn column_result(value: rusqlite::types::ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
+        match value.as_str()? {
+            "bait" => Ok(Classification::Bait),
+            "collectible" => Ok(Classification::Collectible),
+            "convertible" => Ok(Classification::Convertible),
+            "crafting_item" => Ok(Classification::CraftingItem),
+            "message_item" => Ok(Classification::MessageItem),
+            "potion" => Ok(Classification::Potion),
+            "skin" => Ok(Classification::Skin),
+            "stat" => Ok(Classification::Stat),
+            "trinket" => Ok(Classification::Trinket),
+            "weapon" => Ok(Classification::Weapon),
+            _ => Err(rusqlite::types::FromSqlError::InvalidType),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ItemId(i64);
 
 impl ItemId {
+    pub fn new(id: i64) -> Self {
+        Self(id)
+    }
+
     pub fn as_i64(self) -> i64 {
         self.0
     }
@@ -52,4 +119,114 @@ impl TryFrom<&rusqlite::Row<'_>> for Item {
             mousehunt_wiki_link: row.get("mousehunt_wiki_link")?,
         })
     }
+}
+
+impl ToSql for ItemId {
+    fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
+        self.0.to_sql()
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct OrderId(i64);
+
+impl OrderId {
+    pub fn as_i64(self) -> i64 {
+        self.0
+    }
+}
+
+impl FromSql for OrderId {
+    fn column_result(value: rusqlite::types::ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
+        let id = value.as_i64()?;
+        Ok(Self(id))
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Order {
+    pub order_id: OrderId,
+    pub user_id: i64,
+    pub item_id: ItemId,
+    pub order_type: OrderType,
+    pub batch_price: i64,
+    pub batch_size: i64,
+    pub total_item_quantity: i64,
+    pub remaining_item_quantity: i64,
+    pub created_at: i64,
+    pub updated_at: Option<i64>,
+    pub completed_at: Option<i64>,
+    pub cancelled_at: Option<i64>,
+}
+
+#[derive(Clone, Debug, Copy, Eq, PartialEq)]
+pub enum OrderType {
+    Buy,
+    Sell,
+}
+
+impl ToSql for OrderType {
+    fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
+        let value = match self {
+            OrderType::Buy => "buy",
+            OrderType::Sell => "sell",
+        };
+        Ok(rusqlite::types::ToSqlOutput::Borrowed(
+            rusqlite::types::ValueRef::Text(value.as_bytes()),
+        ))
+    }
+}
+
+impl FromSql for OrderType {
+    fn column_result(value: rusqlite::types::ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
+        match value.as_str()? {
+            "buy" => Ok(OrderType::Buy),
+            "sell" => Ok(OrderType::Sell),
+            _ => Err(rusqlite::types::FromSqlError::InvalidType),
+        }
+    }
+}
+
+impl TryFrom<&rusqlite::Row<'_>> for Order {
+    type Error = rusqlite::Error;
+
+    fn try_from(row: &rusqlite::Row<'_>) -> Result<Self, Self::Error> {
+        Ok(Self {
+            order_id: row.get("order_id")?,
+            user_id: row.get("user_id")?,
+            item_id: row.get("item_id")?,
+            order_type: row.get("type")?,
+            batch_price: row.get("batch_price")?,
+            batch_size: row.get("batch_size")?,
+            total_item_quantity: row.get("total_item_quantity")?,
+            remaining_item_quantity: row.get("remaining_item_quantity")?,
+            created_at: row.get("created_at")?,
+            updated_at: row.get("updated_at")?,
+            completed_at: row.get("completed_at")?,
+            cancelled_at: row.get("cancelled_at")?,
+        })
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct PooledOrder {
+    pub price: f64,
+    pub quantity: i64,
+}
+
+impl TryFrom<&rusqlite::Row<'_>> for PooledOrder {
+    type Error = rusqlite::Error;
+
+    fn try_from(row: &rusqlite::Row<'_>) -> Result<Self, Self::Error> {
+        Ok(Self {
+            price: row.get("price")?,
+            quantity: row.get("quantity")?,
+        })
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct ItemOrders {
+    pub buy_orders: Vec<PooledOrder>,
+    pub sell_orders: Vec<PooledOrder>,
 }

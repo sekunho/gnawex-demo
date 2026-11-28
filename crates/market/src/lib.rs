@@ -1,4 +1,5 @@
 pub mod item;
+pub mod order;
 
 use std::sync::Arc;
 
@@ -16,6 +17,7 @@ impl HandlerEnv {
     pub fn routes(self) -> Router {
         axum::Router::new()
             .route("/", routing::get(item::handler::get_index::run))
+            .route("/items/{item_id}", routing::get(item::handler::get_item::run))
             .with_state(Arc::new(self))
     }
 }
