@@ -1,3 +1,4 @@
+WITH my_orders AS (SELECT order_id FROM "order" WHERE user_id = ?1)
 SELECT
     t.*,
     i.item_id,
@@ -13,6 +14,6 @@ JOIN "order" so ON so.order_id = t.sell_order_id
 JOIN user bu ON bu.user_id = bo.user_id
 JOIN user su ON su.user_id = so.user_id
 JOIN item i ON i.item_id = bo.item_id
-WHERE bo.user_id = ?1
-   OR so.user_id = ?1
+WHERE t.buy_order_id IN my_orders
+   OR t.sell_order_id IN my_orders
 ORDER BY t.created_at DESC, t.trade_id DESC;
