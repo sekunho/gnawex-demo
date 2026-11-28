@@ -28,15 +28,19 @@ pub struct OrderForm {
 
 impl OrderForm {
     fn validate(mut self) -> Result<Self, (&'static str, &'static str)> {
-        let in_range = |value: i64| (1..=MAX).contains(&value);
-        if !in_range(self.batch_price)
-            || !in_range(self.batch_size)
-            || !in_range(self.total_item_quantity)
+        if self.batch_size < 1
+            || self.batch_size > MAX
+            || self.total_item_quantity < 1
+            || self.total_item_quantity > MAX
         {
             return Err((
                 "total_item_quantity",
-                "Price and quantity must be between 1 and 100000",
+                "Quantity must be between 1 and 100000",
             ));
+        }
+
+        if self.batch_price < 1 || self.batch_price > MAX * self.batch_size {
+            return Err(("unit_price", "Unit price must be between 0.01 and 100000"));
         }
 
         if self.total_item_quantity % self.batch_size != 0 {
