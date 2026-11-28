@@ -125,3 +125,19 @@ pub async fn cancel(
         .await??;
     Ok(cancelled)
 }
+
+pub async fn list(
+    db_handle: &su_sqlite::handle::Handle,
+    user_id: model::UserId,
+) -> Result<Vec<model::ListedOrder>, DbError> {
+    let conn = db_handle.get_read_conn().await?;
+    let orders = conn
+        .interact(
+            move |conn| -> Result<Vec<model::ListedOrder>, rusqlite::Error> {
+                let txn = conn.transaction()?;
+                repository::list_by_user(&txn, user_id)
+            },
+        )
+        .await??;
+    Ok(orders)
+}

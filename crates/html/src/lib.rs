@@ -12,6 +12,7 @@ include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 pub enum Nav {
     None,
     Catalog,
+    Orders,
     Trades,
 }
 
@@ -56,6 +57,7 @@ pub fn base_layout(page: BaseLayout) -> Markup {
                             (nav_item(page.nav, Nav::Catalog, "/", "Catalog"))
                             @match page.current_user {
                                 Some(user) => {
+                                    (nav_item(page.nav, Nav::Orders, "/orders", "Orders"))
                                     (nav_item(page.nav, Nav::Trades, "/trades", "Trades"))
                                     li { (user.username) }
                                     li { a href="/logout" { "Logout" } }

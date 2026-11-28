@@ -1,5 +1,5 @@
 use deadpool_sqlite::rusqlite::{self, OptionalExtension, ToSql, Transaction};
-use model::{ItemId, Order, OrderId, OrderType, PooledOrder, UserId};
+use model::{ItemId, ListedOrder, Order, OrderId, OrderType, PooledOrder, UserId};
 
 pub struct CreateOrder {
     pub user_id: UserId,
@@ -102,4 +102,13 @@ pub fn cancel(txn: &Transaction<'_>, cancel: &CancelOrder) -> Result<bool, rusql
     let params: [&dyn ToSql; 2] = [&cancel.order_id, &cancel.user_id];
     let updated = statement.execute(params)?;
     Ok(updated > 0)
+}
+
+pub fn list_by_user(
+    txn: &Transaction<'_>,
+    user_id: UserId,
+) -> Result<Vec<ListedOrder>, rusqlite::Error> {
+    let mut statement = txn.prepare_cached(super::sql::LIST_ORDERS_BY_USER_QUERY)?;
+    let rows = statement.query_map([user_id], |row| ListedOrder::try_from(row))?;
+    rows.collect()
 }

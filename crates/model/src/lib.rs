@@ -374,3 +374,20 @@ impl TryFrom<&rusqlite::Row<'_>> for MatchedTrade {
         })
     }
 }
+
+#[derive(Clone, Debug)]
+pub struct ListedOrder {
+    pub order: Order,
+    pub item_name: String,
+}
+
+impl TryFrom<&rusqlite::Row<'_>> for ListedOrder {
+    type Error = rusqlite::Error;
+
+    fn try_from(row: &rusqlite::Row<'_>) -> Result<Self, Self::Error> {
+        Ok(Self {
+            order: Order::try_from(row)?,
+            item_name: row.get("item_name")?,
+        })
+    }
+}
