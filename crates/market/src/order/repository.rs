@@ -1,5 +1,28 @@
 use deadpool_sqlite::rusqlite::{self, ToSql, Transaction};
-use model::{ItemId, OrderType, PooledOrder};
+use model::{ItemId, Order, OrderId, OrderType, PooledOrder, UserId};
+
+pub struct CreateOrder {
+    pub user_id: UserId,
+    pub item_id: ItemId,
+    pub order_type: OrderType,
+    pub batch_price: i64,
+    pub batch_size: i64,
+    pub total_item_quantity: i64,
+}
+
+pub struct GetMatchingOpposites {
+    pub user_id: UserId,
+    pub item_id: ItemId,
+    pub order_type: OrderType,
+    pub batch_price: i64,
+    pub batch_size: i64,
+    pub item_quantity: i64,
+}
+
+pub struct UpdateOrder {
+    pub order_id: OrderId,
+    pub remaining_item_quantity: i64,
+}
 
 pub fn list_open(
     txn: &Transaction<'_>,
@@ -10,4 +33,48 @@ pub fn list_open(
     let params: [&dyn ToSql; 2] = [&item_id, &order_type];
     let rows = statement.query_map(params, |row| PooledOrder::try_from(row))?;
     rows.collect()
+}
+
+pub fn create(
+    txn: &Transaction<'_>,
+    order: &CreateOrder,
+    remaining_item_quantity: i64,
+) -> Result<OrderId, rusqlite::Error> {
+    let mut statement = txn.prepare_cached(super::sql::INSERT_ORDER_QUERY)?;
+    let params: [&dyn ToSql; 7] = [
+        &order.user_id,
+        &order.item_id,
+        &order.order_type,
+        &order.batch_price,
+        &order.batch_size,
+        &order.total_item_quantity,
+        &remaining_item_quantity,
+    ];
+    statement.query_row(params, |row| row.get("order_id"))
+}
+
+pub fn get_matching_opposites(
+    txn: &Transaction<'_>,
+    query: &GetMatchingOpposites,
+) -> Result<Vec<Order>, rusqlite::Error> {
+    let mut statement = txn.prepare_cached(super::sql::SELECT_MATCHING_OPPOSITES_QUERY)?;
+    let params: [&dyn ToSql; 6] = [
+        &query.user_id,
+        &query.item_id,
+        &query.order_type,
+        &query.batch_price,
+        &query.batch_size,
+        &query.item_quantity,
+    ];
+    let rows = statement.query_map(params, |row| Order::try_from(row))?;
+    rows.collect()
+}
+
+pub fn update(txn: &Transaction<'_>, orders: &[UpdateOrder]) -> Result<(), rusqlite::Error> {
+    let mut statement = txn.prepare_cached(super::sql::UPDATE_ORDER_QUERY)?;
+    for order in orders {
+        let params: [&dyn ToSql; 2] = [&order.order_id, &order.remaining_item_quantity];
+        statement.execute(params)?;
+    }
+    Ok(())
 }

@@ -16,6 +16,7 @@ buildNpmPackage {
     npm run build
     mkdir -p $out
     cp -r dist $out/
+    cp -r images $out/
     runHook postInstall
   '';
 }

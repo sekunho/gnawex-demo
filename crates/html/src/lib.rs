@@ -26,7 +26,15 @@ fn nav_item(nav: Nav, link: Nav, href: &str, label: &str) -> Markup {
     }
 }
 
-pub fn base_layout(title: &str, nav: Nav, sidebar: Option<Markup>, body: Markup) -> Markup {
+pub struct BaseLayout<'t> {
+    pub title: &'t str,
+    pub nav: Nav,
+    pub current_user: Option<model::User>,
+    pub sidebar: Option<Markup>,
+    pub body: Markup,
+}
+
+pub fn base_layout(page: BaseLayout) -> Markup {
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -34,7 +42,7 @@ pub fn base_layout(title: &str, nav: Nav, sidebar: Option<Markup>, body: Markup)
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1.0";
                 meta name="color-scheme" content="light dark";
-                title { "GNAWEX | " (title) }
+                title { "GNAWEX | " (page.title) }
                 link rel="stylesheet" href=(static_asset!("app.css"));
             }
             body {
@@ -44,20 +52,30 @@ pub fn base_layout(title: &str, nav: Nav, sidebar: Option<Markup>, body: Markup)
                             li { strong { "GNAWEX" } }
                         }
                         ul {
-                            (nav_item(nav, Nav::Catalog, "/", "Catalog"))
+                            (nav_item(page.nav, Nav::Catalog, "/", "Catalog"))
+                            @match page.current_user {
+                                Some(user) => {
+                                    li { (user.username) }
+                                    li { a href="/logout" { "Logout" } }
+                                }
+                                None => {
+                                    li { a href="/login" { "Login" } }
+                                    li { a href="/signup" { "Signup" } }
+                                }
+                            }
                         }
                     }
                 }
                 main.container {
-                    @match sidebar {
+                    @match page.sidebar {
                         Some(sidebar) => {
                             div.grid {
-                                div { (body) }
+                                div { (page.body) }
                                 aside { (sidebar) }
                             }
                         }
                         None => {
-                            (body)
+                            (page.body)
                         }
                     }
                 }

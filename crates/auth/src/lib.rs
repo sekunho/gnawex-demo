@@ -11,6 +11,7 @@ use std::{
 };
 
 use deadpool_sqlite::rusqlite;
+use model::User;
 use su_auth::{
     AuthnBackend, DeleteSessionsFilter,
     password::{Password, PasswordHash},
@@ -77,23 +78,11 @@ pub struct Credentials {
     pub password: Password,
 }
 
-#[derive(Clone, Debug)]
-pub struct User {
-    pub id: i64,
-    pub username: String,
-}
-
-impl std::fmt::Display for User {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.username)
-    }
-}
-
 impl AuthUser<SqliteBackend> for User {
     type Id = i64;
 
     fn id(&self) -> UserId<SqliteBackend> {
-        UserId::new(self.id)
+        UserId::new(self.id.as_i64())
     }
 }
 
@@ -172,22 +161,27 @@ impl AuthnBackend for SqliteBackend {
         let conn = self.database_handle.get_read_conn().await?;
         let Credentials { username, password } = credentials;
 
-        let row = conn
-            .interact(
-                move |conn| -> Result<Option<(i64, String, PasswordHash)>, rusqlite::Error> {
-                    let txn = conn.transaction()?;
-                    let mut statement = txn.prepare_cached(sql::SELECT_USER_BY_USERNAME_QUERY)?;
-                    let mut rows = statement.query_map([username], |row| {
-                        Ok((
-                            row.get("user_id")?,
-                            row.get("username")?,
-                            row.get("password_hash")?,
-                        ))
-                    })?;
-                    rows.next().transpose()
-                },
-            )
-            .await??;
+        let row =
+            conn
+                .interact(
+                    move |conn| -> Result<
+                        Option<(model::UserId, String, PasswordHash)>,
+                        rusqlite::Error,
+                    > {
+                        let txn = conn.transaction()?;
+                        let mut statement =
+                            txn.prepare_cached(sql::SELECT_USER_BY_USERNAME_QUERY)?;
+                        let mut rows = statement.query_map([username], |row| {
+                            Ok((
+                                row.get("user_id")?,
+                                row.get("username")?,
+                                row.get("password_hash")?,
+                            ))
+                        })?;
+                        rows.next().transpose()
+                    },
+                )
+                .await??;
 
         let ctx = argon2::Argon2::default();
 
@@ -240,7 +234,7 @@ impl AuthnBackend for SqliteBackend {
                     expires_at,
                 },
                 user: User {
-                    id: user_id,
+                    id: model::UserId::new(user_id),
                     username,
                 },
             }),
@@ -463,7 +457,7 @@ pub fn routes(database: Arc<su_sqlite::handle::Handle>) -> axum::Router {
             "/signup",
             axum::routing::get(handler::get_signup::run).post(handler::post_signup::run),
         )
-        .route("/logout", axum::routing::post(handler::post_logout::run))
+        .route("/logout", axum::routing::get(handler::get_logout::run))
         .with_state(state)
         .layer(axum::middleware::from_fn_with_state(
             ip_limit::limiter(),

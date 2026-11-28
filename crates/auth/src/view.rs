@@ -1,12 +1,13 @@
-use html::{Nav, base_layout};
+use html::{BaseLayout, Nav, base_layout};
 use maud::{Markup, html};
 
 pub fn login(error: Option<&str>) -> Markup {
-    base_layout(
-        "Log in",
-        Nav::None,
-        None,
-        html! {
+    base_layout(BaseLayout {
+        title: "Log in",
+        nav: Nav::None,
+        current_user: None,
+        sidebar: None,
+        body: html! {
             h1 { "Log in" }
             form method="post" action="/login" {
                 @if let Some(error) = error {
@@ -24,15 +25,16 @@ pub fn login(error: Option<&str>) -> Markup {
             }
             p { "No account? " a href="/signup" { "Sign up" } }
         },
-    )
+    })
 }
 
 pub fn signup(error: Option<&str>) -> Markup {
-    base_layout(
-        "Sign up",
-        Nav::None,
-        None,
-        html! {
+    base_layout(BaseLayout {
+        title: "Sign up",
+        nav: Nav::None,
+        current_user: None,
+        sidebar: None,
+        body: html! {
             h1 { "Sign up" }
             form method="post" action="/signup" {
                 @if let Some(error) = error {
@@ -54,5 +56,5 @@ pub fn signup(error: Option<&str>) -> Markup {
             }
             p { "Already have an account? " a href="/login" { "Log in" } }
         },
-    )
+    })
 }

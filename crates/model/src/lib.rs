@@ -11,6 +11,44 @@ impl ToSql for HunterSnuid {
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct UserId(i64);
+
+impl UserId {
+    pub fn new(id: i64) -> Self {
+        Self(id)
+    }
+
+    pub fn as_i64(self) -> i64 {
+        self.0
+    }
+}
+
+impl ToSql for UserId {
+    fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
+        self.0.to_sql()
+    }
+}
+
+impl FromSql for UserId {
+    fn column_result(value: rusqlite::types::ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
+        let id = value.as_i64()?;
+        Ok(Self(id))
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct User {
+    pub id: UserId,
+    pub username: String,
+}
+
+impl std::fmt::Display for User {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.username)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Item {
     pub item_id: ItemId,
@@ -136,6 +174,12 @@ impl OrderId {
     }
 }
 
+impl ToSql for OrderId {
+    fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
+        self.0.to_sql()
+    }
+}
+
 impl FromSql for OrderId {
     fn column_result(value: rusqlite::types::ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
         let id = value.as_i64()?;
@@ -146,7 +190,7 @@ impl FromSql for OrderId {
 #[derive(Clone, Debug)]
 pub struct Order {
     pub order_id: OrderId,
-    pub user_id: i64,
+    pub user_id: UserId,
     pub item_id: ItemId,
     pub order_type: OrderType,
     pub batch_price: i64,
@@ -174,6 +218,18 @@ impl ToSql for OrderType {
         Ok(rusqlite::types::ToSqlOutput::Borrowed(
             rusqlite::types::ValueRef::Text(value.as_bytes()),
         ))
+    }
+}
+
+impl std::str::FromStr for OrderType {
+    type Err = ();
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value {
+            "buy" => Ok(OrderType::Buy),
+            "sell" => Ok(OrderType::Sell),
+            _ => Err(()),
+        }
     }
 }
 

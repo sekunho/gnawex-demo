@@ -2,10 +2,18 @@ use std::sync::Arc;
 
 use axum::{extract::State, response::Html};
 use html::PageError;
+use su_auth::user::CurrentUser;
 
 use crate::{HandlerEnv, item};
 
-pub async fn run(State(env): State<Arc<HandlerEnv>>) -> Result<Html<String>, PageError> {
+pub async fn run(
+    State(env): State<Arc<HandlerEnv>>,
+    current_user: Option<CurrentUser<auth::SqliteBackend>>,
+) -> Result<Html<String>, PageError> {
     let items = item::service::list(&env.database).await?;
-    Ok(html::render(crate::item::view::index(items.as_slice())))
+    let current_user = current_user.map(|CurrentUser(user)| user);
+    Ok(html::render(item::view::index(
+        current_user,
+        items.as_slice(),
+    )))
 }

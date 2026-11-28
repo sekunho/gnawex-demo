@@ -1,0 +1,84 @@
+use database::error::DbError;
+use deadpool_sqlite::rusqlite::{self, TransactionBehavior};
+use model::{OrderId, OrderType};
+
+use super::repository::{self, CreateOrder, GetMatchingOpposites, UpdateOrder};
+use crate::trade::repository::{self as trade_repository, CreateTrade};
+
+pub async fn create(
+    db_handle: &su_sqlite::handle::Handle,
+    new_order: CreateOrder,
+) -> Result<OrderId, DbError> {
+    let conn = db_handle.get_write_conn().await?;
+    let order_id = conn
+        .interact(move |conn| -> Result<OrderId, rusqlite::Error> {
+            let txn = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+
+            let opposite_type = match new_order.order_type {
+                OrderType::Buy => OrderType::Sell,
+                OrderType::Sell => OrderType::Buy,
+            };
+
+            let matching_orders = repository::get_matching_opposites(
+                &txn,
+                &GetMatchingOpposites {
+                    user_id: new_order.user_id,
+                    item_id: new_order.item_id,
+                    order_type: opposite_type,
+                    batch_price: new_order.batch_price,
+                    batch_size: new_order.batch_size,
+                    item_quantity: new_order.total_item_quantity,
+                },
+            )?;
+
+            let matched_quantity: i64 = matching_orders
+                .iter()
+                .map(|order| order.remaining_item_quantity)
+                .sum();
+            let order_id = repository::create(
+                &txn,
+                &new_order,
+                new_order.total_item_quantity - matched_quantity.min(new_order.total_item_quantity),
+            )?;
+
+            let mut new_order_remaining_quantity = new_order.total_item_quantity;
+            let mut trades = Vec::new();
+            let mut updates = Vec::new();
+
+            for opposite in matching_orders {
+                if new_order_remaining_quantity == 0 {
+                    break;
+                }
+
+                let item_quantity =
+                    new_order_remaining_quantity.min(opposite.remaining_item_quantity);
+                new_order_remaining_quantity -= item_quantity;
+
+                let (buy_order_id, sell_order_id) = match new_order.order_type {
+                    OrderType::Buy => (order_id, opposite.order_id),
+                    OrderType::Sell => (opposite.order_id, order_id),
+                };
+
+                trades.push(CreateTrade {
+                    buy_order_id,
+                    sell_order_id,
+                    item_quantity,
+                    total_price: item_quantity / new_order.batch_size * new_order.batch_price,
+                });
+
+                updates.push(UpdateOrder {
+                    order_id: opposite.order_id,
+                    remaining_item_quantity: opposite.remaining_item_quantity - item_quantity,
+                });
+            }
+
+            repository::update(&txn, &updates)?;
+            trade_repository::create(&txn, &trades)?;
+
+            txn.commit()?;
+            Ok(order_id)
+        })
+        .await??;
+
+    Ok(order_id)
+}

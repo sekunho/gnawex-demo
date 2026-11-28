@@ -1,13 +1,14 @@
-use html::{Nav, base_layout};
+use html::{BaseLayout, Nav, base_layout};
 use maud::{Markup, html};
 use model::Item;
 
-pub fn index(items: &[Item]) -> Markup {
-    base_layout(
-        "Table",
-        Nav::Catalog,
-        None,
-        html! {
+pub fn index(current_user: Option<model::User>, items: &[Item]) -> Markup {
+    base_layout(BaseLayout {
+        title: "Catalog",
+        nav: Nav::Catalog,
+        current_user,
+        sidebar: None,
+        body: html! {
             h1 { "Catalog" }
             table {
                 thead {
@@ -28,10 +29,15 @@ pub fn index(items: &[Item]) -> Markup {
                 }
             }
         },
-    )
+    })
 }
 
-pub fn show(item: &Item, orders: &model::ItemOrders) -> Markup {
+pub fn show(
+    current_user: Option<model::User>,
+    item: &Item,
+    orders: &model::ItemOrders,
+    error: Option<&str>,
+) -> Markup {
     let orders_table = |pooled_orders: &[model::PooledOrder]| {
         html! {
             table {
@@ -53,17 +59,21 @@ pub fn show(item: &Item, orders: &model::ItemOrders) -> Markup {
         }
     };
 
-    base_layout(
-        &item.name,
-        Nav::Catalog,
-        None,
-        html! {
+    base_layout(BaseLayout {
+        title: &item.name,
+        nav: Nav::Catalog,
+        current_user,
+        sidebar: None,
+        body: html! {
             div.item-header {
                 img src=(item.thumbnail) alt=(item.name);
                 h1 { (item.name) }
             }
             article {
                 form.order-form method="post" action="/orders" {
+                    @if let Some(error) = error {
+                        p role="alert" { (error) }
+                    }
                     input type="hidden" name="item_id" value=(item.item_id.as_i64());
                     input type="hidden" name="batch_price";
                     input type="hidden" name="batch_size";
@@ -98,5 +108,5 @@ pub fn show(item: &Item, orders: &model::ItemOrders) -> Markup {
                 }
             }
         },
-    )
+    })
 }

@@ -481,6 +481,8 @@ dependencies = [
  "axum",
  "database",
  "maud",
+ "model",
+ "tracing",
 ]
 
 [[package]]
@@ -629,13 +631,17 @@ dependencies = [
 name = "market"
 version = "0.1.0"
 dependencies = [
+ "auth",
  "axum",
  "database",
  "deadpool-sqlite",
  "html",
  "maud",
  "model",
+ "su_auth",
+ "su_axum",
  "su_sqlite",
+ "tracing",
 ]
 
 [[package]]

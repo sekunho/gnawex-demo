@@ -9,6 +9,8 @@ version.workspace = true
 workspace = true
 
 [dependencies]
+model.workspace = true
 database.workspace = true
+tracing.workspace = true
 axum.workspace = true
 maud.workspace = true

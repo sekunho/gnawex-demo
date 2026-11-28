@@ -57,7 +57,7 @@ impl From<rusqlite::Error> for CreateUserError {
 pub async fn create(
     database: &su_sqlite::handle::Handle,
     new_user: NewUser,
-) -> Result<i64, CreateUserError> {
+) -> Result<model::UserId, CreateUserError> {
     let ctx = argon2::Argon2::default();
     let hash =
         PasswordHash::argon2_hash(&ctx, &new_user.password).map_err(CreateUserError::Hash)?;

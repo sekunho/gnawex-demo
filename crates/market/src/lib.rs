@@ -1,5 +1,6 @@
 pub mod item;
 pub mod order;
+pub mod trade;
 
 use std::sync::Arc;
 
@@ -17,7 +18,11 @@ impl HandlerEnv {
     pub fn routes(self) -> Router {
         axum::Router::new()
             .route("/", routing::get(item::handler::get_index::run))
-            .route("/items/{item_id}", routing::get(item::handler::get_item::run))
+            .route(
+                "/items/{item_id}",
+                routing::get(item::handler::get_item::run),
+            )
+            .route("/orders", routing::post(order::handler::post_order::run))
             .with_state(Arc::new(self))
     }
 }

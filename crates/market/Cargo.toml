@@ -8,6 +8,10 @@ version.workspace = true
 [dependencies]
 model.workspace = true
 database.workspace = true
+tracing.workspace = true
+auth.workspace = true
+su_auth.workspace = true
+su_axum.workspace = true
 su_sqlite.workspace = true
 html.workspace = true
 deadpool-sqlite.workspace = true
