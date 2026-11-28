@@ -247,6 +247,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "database"
+version = "0.1.0"
+dependencies = [
+ "deadpool-sqlite",
+]
+
+[[package]]
 name = "deadpool"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -342,20 +349,6 @@ name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
-
-[[package]]
-name = "foo"
-version = "0.1.0"
-dependencies = [
- "axum",
- "deadpool-sqlite",
- "html",
- "maud",
- "su_axum",
- "su_sqlite",
- "tokio",
- "tracing",
-]
 
 [[package]]
 name = "form_urlencoded"
@@ -486,6 +479,7 @@ name = "html"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "database",
  "maud",
 ]
 
@@ -629,6 +623,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965"
 dependencies = [
  "scopeguard",
+]
+
+[[package]]
+name = "market"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "database",
+ "deadpool-sqlite",
+ "html",
+ "maud",
+ "model",
+ "su_sqlite",
 ]
 
 [[package]]
@@ -905,8 +912,8 @@ version = "0.1.0"
 dependencies = [
  "auth",
  "axum",
- "foo",
  "html",
+ "market",
  "su_auth",
  "su_sqlite",
  "tokio",

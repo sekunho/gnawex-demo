@@ -11,9 +11,7 @@ include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Nav {
     None,
-    Item1,
-    Item2,
-    Table,
+    Catalog,
 }
 
 pub fn render(markup: Markup) -> Html<String> {
@@ -46,9 +44,7 @@ pub fn base_layout(title: &str, nav: Nav, sidebar: Option<Markup>, body: Markup)
                             li { strong { "Brand" } }
                         }
                         ul {
-                            (nav_item(nav, Nav::Table, "/table", "Table"))
-                            (nav_item(nav, Nav::Item1, "/", "Item 1"))
-                            (nav_item(nav, Nav::Item2, "/about", "Item 2"))
+                            (nav_item(nav, Nav::Catalog, "/", "Catalog"))
                         }
                     }
                 }

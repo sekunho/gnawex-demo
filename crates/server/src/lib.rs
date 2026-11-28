@@ -165,7 +165,7 @@ pub async fn run() -> Result<(), ServerError> {
     let addr = SocketAddr::from(([0, 0, 0, 0], server_config.port));
     let listener = tokio::net::TcpListener::bind(addr).await?;
 
-    let foo_env = foo::HandlerEnv::new(db_handle.clone());
+    let market_env = market::HandlerEnv::new(db_handle.clone());
 
     let backend = auth::SqliteBackend::new(db_handle.clone());
 
@@ -178,7 +178,7 @@ pub async fn run() -> Result<(), ServerError> {
     tokio::spawn(refresh_worker.run());
 
     let app = axum::Router::new()
-        .merge(foo_env.routes())
+        .merge(market_env.routes())
         .merge(auth::routes(db_handle.clone()))
         .fallback(html::fallback)
         .layer(

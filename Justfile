@@ -23,7 +23,7 @@ test: build-assets
 image-build:
     nix build .#packages.x86_64-linux.docker -o image.tar.gz
 
-push: image-build
+push:
     skopeo copy --dest-creds "x:$(flyctl auth token)" docker-archive:image.tar.gz docker://{{image}}
 
 deploy: push

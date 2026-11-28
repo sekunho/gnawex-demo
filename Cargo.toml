@@ -13,12 +13,13 @@ rust-version = "1.99"
 version = "0.1.0"
 
 [workspace.dependencies]
-foo = { path = "crates/foo" }
 server = { path = "crates/server" }
 auth = { path = "crates/auth" }
 html = { path = "crates/html" }
 user = { path = "crates/user" }
 model = { path = "crates/model" }
+market = { path = "crates/market" }
+database = { path = "crates/database" }
 
 # DB
 su_sqlite = { git = "https://github.com/sekunho/pkg.git", branch = "main" }

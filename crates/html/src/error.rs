@@ -2,6 +2,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
+use database::error::DbError;
 
 #[derive(Debug, Clone)]
 pub struct PageError {
@@ -27,5 +28,11 @@ impl IntoResponse for PageError {
         let mut res = self.status.into_response();
         res.extensions_mut().insert(self);
         res
+    }
+}
+
+impl From<DbError> for PageError {
+    fn from(_err: DbError) -> Self {
+        Self{ status: StatusCode::INTERNAL_SERVER_ERROR, message: "Something wrong happened".to_string() }
     }
 }

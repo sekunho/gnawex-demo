@@ -1,0 +1,19 @@
+[package]
+name = "market"
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[dependencies]
+model.workspace = true
+database.workspace = true
+su_sqlite.workspace = true
+html.workspace = true
+deadpool-sqlite.workspace = true
+
+axum.workspace = true
+maud.workspace = true
+
+[lints]
+workspace = true

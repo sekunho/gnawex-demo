@@ -1,0 +1,12 @@
+[package]
+name = "database"
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[dependencies]
+deadpool-sqlite.workspace = true
+
+[lints]
+workspace = true
