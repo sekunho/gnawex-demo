@@ -17,6 +17,7 @@ use crate::{AuthState, client_ip::ClientIp, view};
 
 const PASSWORD_MIN: usize = 16;
 const PASSWORD_MAX: usize = 80;
+const USERNAME_MIN: usize = 3;
 
 pub struct SignupForm {
     pub username: String,
@@ -51,6 +52,16 @@ pub async fn run(
     let Ok(Form(form)) = form else {
         return Ok(render_error("Enter a username and password"));
     };
+
+    if form.username.chars().count() < USERNAME_MIN {
+        return Ok(render_error(&format!(
+            "Username must be at least {USERNAME_MIN} characters"
+        )));
+    }
+
+    if form.hunter_snuid.0.chars().any(char::is_whitespace) {
+        return Ok(render_error("Hunter SNUID can't have spaces"));
+    }
 
     let length = form.password.chars().count();
     if !(PASSWORD_MIN..=PASSWORD_MAX).contains(&length) {

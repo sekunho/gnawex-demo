@@ -42,7 +42,7 @@ pub fn signup(error: Option<&str>) -> Markup {
                 }
                 div {
                     label for="username" { "Username" }
-                    input #username name="username" type="text" autocomplete="username" required;
+                    input #username name="username" type="text" autocomplete="username" minlength="3" required;
                 }
                 div {
                     label for="hunter_snuid" { "Hunter SNUID" }

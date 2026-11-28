@@ -44,8 +44,9 @@ impl From<deadpool_sqlite::InteractError> for CreateUserError {
 impl From<rusqlite::Error> for CreateUserError {
     fn from(err: rusqlite::Error) -> Self {
         match err {
-            rusqlite::Error::SqliteFailure(e, _)
-                if e.code == rusqlite::ErrorCode::ConstraintViolation =>
+            rusqlite::Error::SqliteFailure(e, Some(ref message))
+                if e.extended_code == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE
+                    && message.contains("user.username") =>
             {
                 CreateUserError::UsernameTaken
             }
