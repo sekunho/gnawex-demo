@@ -10,7 +10,7 @@ use model::{ItemId, OrderType};
 use su_auth::user::CurrentUser;
 use su_axum::{
     deserialize::DeserializeFormUrlEncoded,
-    field::{FieldErrors, Fields},
+    field::{FieldError, FieldErrors, Fields},
     form::{Form, FormRejection},
 };
 
@@ -26,6 +26,38 @@ pub struct OrderForm {
     pub total_item_quantity: i64,
 }
 
+impl OrderForm {
+    fn validate(mut self) -> Result<Self, (&'static str, &'static str)> {
+        let in_range = |value: i64| (1..=MAX).contains(&value);
+        if !in_range(self.batch_price)
+            || !in_range(self.batch_size)
+            || !in_range(self.total_item_quantity)
+        {
+            return Err((
+                "total_item_quantity",
+                "Price and quantity must be between 1 and 100000",
+            ));
+        }
+
+        if self.total_item_quantity % self.batch_size != 0 {
+            return Err((
+                "total_item_quantity",
+                "Quantity must be a multiple of the batch size",
+            ));
+        }
+
+        let divisor = gcd(self.batch_price, self.batch_size);
+        self.batch_price /= divisor;
+        self.batch_size /= divisor;
+
+        if self.batch_price * 100 % self.batch_size != 0 {
+            return Err(("unit_price", "Unit price can have at most 2 decimal places"));
+        }
+
+        Ok(self)
+    }
+}
+
 impl DeserializeFormUrlEncoded for OrderForm {
     fn deserialize(mut fields: Fields) -> Result<Self, FieldErrors> {
         let item_id = fields.required::<i64>("item_id", "must be a number");
@@ -34,28 +66,36 @@ impl DeserializeFormUrlEncoded for OrderForm {
         let batch_size = fields.required::<i64>("batch_size", "must be a number");
         let total_item_quantity = fields.required::<i64>("total_item_quantity", "must be a number");
 
-        match (
+        let (
+            Some(item_id),
+            Some(order_type),
+            Some(batch_price),
+            Some(batch_size),
+            Some(total_item_quantity),
+        ) = (
             item_id,
             order_type,
             batch_price,
             batch_size,
             total_item_quantity,
-        ) {
-            (
-                Some(item_id),
-                Some(order_type),
-                Some(batch_price),
-                Some(batch_size),
-                Some(total_item_quantity),
-            ) if fields.is_valid() => Ok(OrderForm {
-                item_id,
-                order_type,
-                batch_price,
-                batch_size,
-                total_item_quantity,
-            }),
-            _ => Err(fields.into_error())?,
-        }
+        )
+        else {
+            return Err(fields.into_error());
+        };
+
+        let form = OrderForm {
+            item_id,
+            order_type,
+            batch_price,
+            batch_size,
+            total_item_quantity,
+        };
+
+        form.validate().map_err(|(field, message)| {
+            let mut errors = fields.into_error();
+            errors.0.push((field, FieldError::Invalid(message)));
+            errors
+        })
     }
 }
 
@@ -64,36 +104,31 @@ pub async fn run(
     CurrentUser(user): CurrentUser<auth::SqliteBackend>,
     form: Result<Form<OrderForm>, FormRejection>,
 ) -> Result<Response, PageError> {
-    let Ok(Form(form)) = form else {
-        tracing::info!(
-            event = "order_rejected",
-            user_id = user.id.as_i64(),
-            reason = "unparseable form",
-            "order rejected"
-        );
-        return Err(PageError::new(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "Enter a type, price and quantity",
-        ));
-    };
-
-    let (batch_price, batch_size) = match validate(&form) {
-        Ok(price) => price,
-        Err(message) => {
+    let Form(form) = match form {
+        Ok(form) => form,
+        Err(FormRejection::InvalidBody { errors, raw_form }) => {
             tracing::info!(
                 event = "order_rejected",
                 user_id = user.id.as_i64(),
-                item_id = form.item_id,
-                reason = message,
+                reason = %errors,
                 "order rejected"
             );
-            let item_id = ItemId::new(form.item_id);
-            let Some((item, orders)) = item::service::get(&env.database, item_id).await? else {
+            let Some(item_id) = raw_form
+                .get("item_id")
+                .and_then(|values| values.first())
+                .and_then(|value| value.parse::<i64>().ok())
+            else {
                 return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found"));
             };
-            let page = item::view::show(Some(user), &item, &orders, Some(message));
+            let Some((item, orders)) =
+                item::service::get(&env.database, ItemId::new(item_id)).await?
+            else {
+                return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found"));
+            };
+            let page = item::view::show(Some(user), &item, &orders, Some(&raw_form), Some(&errors));
             return Ok((StatusCode::UNPROCESSABLE_ENTITY, html::render(page)).into_response());
         }
+        Err(_) => return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found")),
     };
 
     let Some(order_id) = order::service::create(
@@ -102,8 +137,8 @@ pub async fn run(
             user_id: user.id,
             item_id: ItemId::new(form.item_id),
             order_type: form.order_type,
-            batch_price,
-            batch_size,
+            batch_price: form.batch_price,
+            batch_size: form.batch_size,
             total_item_quantity: form.total_item_quantity,
         },
     )
@@ -120,30 +155,6 @@ pub async fn run(
     };
 
     Ok(Redirect::to(&format!("/orders/{}", order_id.as_i64())).into_response())
-}
-
-fn validate(form: &OrderForm) -> Result<(i64, i64), &'static str> {
-    let in_range = |value: i64| (1..=MAX).contains(&value);
-    if !in_range(form.batch_price)
-        || !in_range(form.batch_size)
-        || !in_range(form.total_item_quantity)
-    {
-        return Err("Price and quantity must be between 1 and 100000");
-    }
-
-    if form.total_item_quantity % form.batch_size != 0 {
-        return Err("Quantity must be a multiple of the batch size");
-    }
-
-    let divisor = gcd(form.batch_price, form.batch_size);
-    let batch_price = form.batch_price / divisor;
-    let batch_size = form.batch_size / divisor;
-
-    if batch_price * 100 % batch_size != 0 {
-        return Err("Unit price can have at most 2 decimal places");
-    }
-
-    Ok((batch_price, batch_size))
 }
 
 fn gcd(mut a: i64, mut b: i64) -> i64 {

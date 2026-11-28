@@ -482,6 +482,7 @@ dependencies = [
  "database",
  "maud",
  "model",
+ "su_axum",
  "tracing",
 ]
 

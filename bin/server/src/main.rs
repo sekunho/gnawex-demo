@@ -1,6 +1,8 @@
+use std::process::ExitCode;
+
 use tracing_subscriber::filter::LevelFilter;
 
-fn main() {
+fn main() -> ExitCode {
     tracing_subscriber::fmt()
         .with_max_level(LevelFilter::INFO)
         .init();
@@ -10,8 +12,12 @@ fn main() {
         .build()
         .unwrap()
         .block_on(async {
-            let _ = server::run()
-                .await
-                .inspect_err(|err| tracing::error!("failed to run server. reason: {:#?}", err));
+            match server::run().await {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(err) => {
+                    tracing::error!("failed to run server. reason: {:#?}", err);
+                    ExitCode::FAILURE
+                }
+            }
         })
 }

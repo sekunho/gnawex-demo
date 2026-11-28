@@ -14,3 +14,4 @@ database.workspace = true
 tracing.workspace = true
 axum.workspace = true
 maud.workspace = true
+su_axum.workspace = true
