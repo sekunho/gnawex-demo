@@ -2,33 +2,47 @@
 
 A take home project assignment using a toy project idea I had some time ago.
 
-## Local setup
+## Documentation
 
-```sh
-nix develop
-just dev
-just test
-```
+- Local setup and development: [docs/LOCAL_SETUP.md](./docs/LOCAL_SETUP.md)
+- Environment variables: [docs/ENVIRONMENT.md](./docs/ENVIRONMENT.md)
+- Deployment: [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)
+- Architecture: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
+- Project structure: [docs/PROJECT_STRUCTURE.md](./docs/PROJECT_STRUCTURE.md)
+- Authentication: [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md)
+- Orders: [docs/ORDERS.md](./docs/ORDERS.md)
 
-This assumes you have `nix` setup. If not, you'll have to source the Rust toolchain
-(1.100) and `sqitch` and `npm`.
+## Features
 
-## Migrations and datafixes
+- [x] Sign up, log in, log out
+  - [x] Sessions with batched refresh
+  - [x] Rate limits per IP and per username
+- [x] Catalog of MouseHunt givable items
+- [x] Item page
+- [x] Place a buy or sell order
+  - [x] Batch price and size
+  - [x] Auto-match orders
+  - [x] Trades are created in the same transaction
+  - [x] Errors show in the form
+- [x] Order page
+- [x] My orders
+- [x] My trades
+  - [x] Confirm that you received it, from either side
+  - [x] Report a problem
+  - [x] Link to the other user's MouseHunt profile
+- [x] Deployed on Fly
+- [ ] Account verification with the MouseHunt profile (optional for 2h scope)
+- [ ] Worker to delete expired sessions (optional for 2h scope)
 
-For DB changes and datafixes, `sqitch` is used.
+### Out of scope (for now)
 
-```sh
-sqitch add <name> -t app -n "<note>"
-just migrate
-```
-
-## Packaging
-
-| Command | Builds |
-|---|---|
-| `nix build .#server` | server binary |
-| `nix build .#app` | server + sqitch + sqlite, runs migrations then the server |
-| `nix build .#packages.x86_64-linux.docker` | Docker image of `.#app` |
+- Escrow account
+- Profile reputation
+- Price history and charts
+- Trade cancellation
+- Dispute resolution
+- Other order matching methods
+- Polished UI
 
 > [!IMPORTANT]
 > AI was used in development for this take home project as it is one of the

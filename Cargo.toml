@@ -9,7 +9,7 @@ codegen-units = 1
 [workspace.package]
 license = "AGPL-3.0-only"
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.100"
 version = "0.1.0"
 
 [workspace.dependencies]

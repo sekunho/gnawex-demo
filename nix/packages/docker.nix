@@ -1,7 +1,6 @@
 { dockerTools
 , cacert
 , app
-,
 }:
 dockerTools.buildLayeredImage {
   name = "app";
