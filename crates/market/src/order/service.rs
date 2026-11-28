@@ -8,11 +8,15 @@ use crate::trade::repository::{self as trade_repository, CreateTrade};
 pub async fn create(
     db_handle: &su_sqlite::handle::Handle,
     new_order: CreateOrder,
-) -> Result<OrderId, DbError> {
+) -> Result<Option<OrderId>, DbError> {
     let conn = db_handle.get_write_conn().await?;
     let order_id = conn
-        .interact(move |conn| -> Result<OrderId, rusqlite::Error> {
+        .interact(move |conn| -> Result<Option<OrderId>, rusqlite::Error> {
             let txn = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+
+            if crate::item::repository::get(&txn, new_order.item_id)?.is_none() {
+                return Ok(None);
+            }
 
             let opposite_type = match new_order.order_type {
                 OrderType::Buy => OrderType::Sell,
@@ -76,7 +80,7 @@ pub async fn create(
             trade_repository::create(&txn, &trades)?;
 
             txn.commit()?;
-            Ok(order_id)
+            Ok(Some(order_id))
         })
         .await??;
 

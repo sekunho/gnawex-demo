@@ -96,7 +96,7 @@ pub async fn run(
         }
     };
 
-    let order_id = order::service::create(
+    let Some(order_id) = order::service::create(
         &env.database,
         order::repository::CreateOrder {
             user_id: user.id,
@@ -107,7 +107,17 @@ pub async fn run(
             total_item_quantity: form.total_item_quantity,
         },
     )
-    .await?;
+    .await?
+    else {
+        tracing::info!(
+            event = "order_rejected",
+            user_id = user.id.as_i64(),
+            item_id = form.item_id,
+            reason = "unknown item",
+            "order rejected"
+        );
+        return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found"));
+    };
 
     Ok(Redirect::to(&format!("/orders/{}", order_id.as_i64())).into_response())
 }
