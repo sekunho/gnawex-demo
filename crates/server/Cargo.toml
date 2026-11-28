@@ -1,0 +1,22 @@
+[package]
+name = "server"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+foo.workspace = true
+auth.workspace = true
+html.workspace = true
+su_auth.workspace = true
+
+su_sqlite.workspace = true
+
+axum.workspace = true
+tokio = { workspace = true, features = ["time"] }
+tracing.workspace = true
+tower-http.workspace = true

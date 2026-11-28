@@ -1,0 +1,15 @@
+{
+  "name": "assets",
+  "version": "0.0.1",
+  "private": true,
+  "license": "ISC",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "watch": "node build.js --watch"
+  },
+  "devDependencies": {
+    "@liber-ufpe/esbuild-plugin-compress": "^1.1.0",
+    "esbuild": "^0.25.2"
+  }
+}

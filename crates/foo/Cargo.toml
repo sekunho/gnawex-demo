@@ -1,0 +1,21 @@
+[package]
+name = "foo"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+su_axum.workspace = true
+su_sqlite.workspace = true
+html.workspace = true
+deadpool-sqlite.workspace = true
+
+axum.workspace = true
+maud.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+

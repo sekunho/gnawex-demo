@@ -1,0 +1,5 @@
+%syntax-version=1.0.0
+%project=app-migrations
+
+00000000000000_init 2026-10-17T12:00:00Z sekun <sekun@blaziken> # Empty first change
+20261126141900_auth 2026-11-01T00:00:00Z sekun <sekun@blaziken> # Users and sessions

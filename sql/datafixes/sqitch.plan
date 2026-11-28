@@ -1,0 +1,4 @@
+%syntax-version=1.0.0
+%project=app-datafixes
+
+init 2026-10-17T12:00:00Z sekun <sekun@blaziken> # Empty first datafix

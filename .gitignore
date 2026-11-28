@@ -1,0 +1,16 @@
+.env
+.direnv/
+result
+target/
+*.db*
+**/.DS_Store
+result-image*
+*.qcow2
+keys/
+
+assets/dist/
+
+assets/node_modules/
+assets/**/*.br
+assets/**/*.gz
+image.tar.gz

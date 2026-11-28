@@ -1,0 +1,49 @@
+@import "./vendor/pico.min.css";
+
+:root:not([data-theme]) {
+  --pico-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pico-font-size: 87.5%;
+  --pico-line-height: 1.45;
+  --pico-spacing: 0.75rem;
+  --pico-typography-spacing-vertical: 0.75rem;
+  --pico-block-spacing-vertical: 1rem;
+  --pico-block-spacing-horizontal: 1rem;
+  --pico-form-element-spacing-vertical: 0.4rem;
+  --pico-form-element-spacing-horizontal: 0.6rem;
+  --pico-border-radius: 0;
+  --pico-background-color: #fefefe;
+  --pico-color: #333;
+  --pico-muted-color: #777;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --pico-background-color: #1b1b1b;
+    --pico-color: #d4d4d4;
+    --pico-muted-color: #999;
+        --pico-card-background-color: #222;
+    --pico-card-sectioning-background-color: #262626;
+    --pico-card-box-shadow: none;
+    --pico-form-element-background-color: #262626;
+    --pico-form-element-selected-background-color: #303030;
+    --pico-form-element-border-color: #3a3a3a;
+    --pico-form-element-active-background-color: #2a2a2a;
+    --pico-table-border-color: #2e2e2e;
+    --pico-muted-border-color: #2e2e2e;
+    --pico-code-background-color: #262626;
+  }
+}
+
+main > form {
+  max-width: 24rem;
+}
+
+th.right-align,
+td.right-align {
+  text-align: right;
+}
+
+td,
+th {
+  font-variant-numeric: tabular-nums;
+}

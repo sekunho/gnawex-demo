@@ -1,0 +1,16 @@
+[package]
+name = "user"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+model.workspace = true
+su_auth.workspace = true
+su_sqlite.workspace = true
+argon2.workspace = true
+deadpool-sqlite.workspace = true
