@@ -17,6 +17,7 @@ dockerTools.buildLayeredImage {
   '';
 
   config = {
+    User = "65534:65534";
     Cmd = [ "${app}/bin/app" ];
     ExposedPorts."8080/tcp" = { };
     Env = [
