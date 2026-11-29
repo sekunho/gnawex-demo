@@ -129,7 +129,13 @@ pub async fn run(
             else {
                 return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found"));
             };
-            let page = item::view::show(Some(user), &item, &orders, Some(&raw_form), Some(&errors));
+            let page = item::view::ViewItemPage {
+                current_user: Some(&user),
+                item: &item,
+                orders: &orders,
+                raw_form: Some(&raw_form),
+                errors: Some(&errors),
+            };
             return Ok((StatusCode::UNPROCESSABLE_ENTITY, html::render(page)).into_response());
         }
         Err(_) => return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found")),

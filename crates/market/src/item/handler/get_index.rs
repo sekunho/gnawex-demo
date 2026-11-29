@@ -12,8 +12,8 @@ pub async fn run(
 ) -> Result<Html<String>, PageError> {
     let items = item::service::list(&env.database).await?;
     let current_user = current_user.map(|CurrentUser(user)| user);
-    Ok(html::render(item::view::index(
-        current_user,
-        items.as_slice(),
-    )))
+    Ok(html::render(item::view::CatalogPage {
+        current_user: current_user.as_ref(),
+        items: &items,
+    }))
 }

@@ -100,7 +100,9 @@ pub async fn run(
 fn render_error(message: &str) -> Response<Body> {
     (
         StatusCode::UNPROCESSABLE_ENTITY,
-        html::render(view::signup(Some(message))),
+        html::render(view::SignupPage {
+            error: Some(message),
+        }),
     )
         .into_response()
 }

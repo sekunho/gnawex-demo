@@ -11,5 +11,8 @@ pub async fn run(
     CurrentUser(user): CurrentUser<auth::SqliteBackend>,
 ) -> Result<Html<String>, PageError> {
     let orders = order::service::list(&env.database, user.id).await?;
-    Ok(html::render(order::view::index(Some(user), &orders)))
+    Ok(html::render(order::view::OrderIndexPage {
+        current_user: Some(&user),
+        orders: &orders,
+    }))
 }

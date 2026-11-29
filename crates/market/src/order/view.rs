@@ -1,5 +1,5 @@
-use html::{BaseLayout, Nav, base_layout};
-use maud::{Markup, html};
+use html::{BaseLayout, Nav};
+use maud::{Markup, Render, html};
 use model::{Item, ListedOrder, MatchedTrade, Order, OrderType};
 
 fn order_type(order: &Order) -> &'static str {
@@ -23,103 +23,116 @@ fn unit_price(order: &Order) -> f64 {
     order.batch_price as f64 / order.batch_size as f64
 }
 
-pub fn show(
-    current_user: Option<model::User>,
-    order: &Order,
-    item: &Item,
-    trades: &[MatchedTrade],
-) -> Markup {
-    let order_type = order_type(order);
-    let status = status(order);
-    let unit_price = unit_price(order);
+pub struct ViewOrderPage<'a> {
+    pub current_user: Option<&'a model::User>,
+    pub order: &'a Order,
+    pub item: &'a Item,
+    pub trades: &'a [MatchedTrade],
+}
 
-    base_layout(BaseLayout {
-        title: &format!("Order {}", order.order_id.as_i64()),
-        nav: Nav::None,
-        current_user,
-        sidebar: None,
-        body: html! {
-            h1 { "Order #" (order.order_id.as_i64()) }
-            table {
-                tbody {
-                    tr { th { "Item" } td { a href={"/items/" (item.item_id.as_i64())} { (item.name) } } }
-                    tr { th { "Type" } td { (order_type) } }
-                    tr { th { "Status" } td { (status) } }
-                    tr { th { "Unit price (SB)" } td { (format!("{unit_price:.2}")) } }
-                    tr { th { "Total quantity" } td { (order.total_item_quantity) } }
-                    tr { th { "Remaining" } td { (order.remaining_item_quantity) } }
-                }
-            }
-            h2 { "Trades" }
-            table {
-                thead {
-                    tr {
-                        th { "Trade" }
-                        th { "With" }
-                        th { "Quantity" }
-                        th { "Total (SB)" }
-                        th { "Status" }
+impl Render for ViewOrderPage<'_> {
+    fn render(&self) -> Markup {
+        let order_type = order_type(self.order);
+        let status = status(self.order);
+        let unit_price = unit_price(self.order);
+
+        BaseLayout {
+            title: &format!("Order {}", self.order.order_id.as_i64()),
+            current_page: Nav::None,
+            current_user: self.current_user,
+            sidebar: None,
+            body: html! {
+                h1 { "Order #" (self.order.order_id.as_i64()) }
+                table {
+                    tbody {
+                        tr { th { "Item" } td { a href={"/items/" (self.item.item_id.as_i64())} { (self.item.name) } } }
+                        tr { th { "Type" } td { (order_type) } }
+                        tr { th { "Status" } td { (status) } }
+                        tr { th { "Unit price (SB)" } td { (format!("{unit_price:.2}")) } }
+                        tr { th { "Total quantity" } td { (self.order.total_item_quantity) } }
+                        tr { th { "Remaining" } td { (self.order.remaining_item_quantity) } }
                     }
                 }
-                tbody {
-                    @for trade in trades {
+                h2 { "Trades" }
+                table {
+                    thead {
                         tr {
-                            td { (trade.trade.trade_id.as_i64()) }
-                            td { (crate::trade::view::counterparty(trade)) }
-                            td { (trade.trade.item_quantity) }
-                            td { (trade.trade.total_price) }
-                            td { (crate::trade::view::status(trade)) }
+                            th { "Trade" }
+                            th { "With" }
+                            th { "Quantity" }
+                            th { "Total (SB)" }
+                            th { "Status" }
+                        }
+                    }
+                    tbody {
+                        @for trade in self.trades {
+                            tr {
+                                td { (trade.trade.trade_id.as_i64()) }
+                                td { (crate::trade::view::counterparty(trade)) }
+                                td { (trade.trade.item_quantity) }
+                                td { (trade.trade.total_price) }
+                                td { (crate::trade::view::status(trade)) }
+                            }
                         }
                     }
                 }
-            }
-        },
-    })
+            },
+        }
+        .render()
+    }
 }
 
-pub fn index(current_user: Option<model::User>, orders: &[ListedOrder]) -> Markup {
-    base_layout(BaseLayout {
-        title: "My orders",
-        nav: Nav::Orders,
-        current_user,
-        sidebar: None,
-        body: html! {
-            h1 { "My orders" }
-            table {
-                thead {
-                    tr {
-                        th { "Order" }
-                        th { "Item" }
-                        th { "Type" }
-                        th { "Unit price (SB)" }
-                        th { "Total quantity" }
-                        th { "Remaining" }
-                        th { "Status" }
-                        th {}
-                    }
-                }
-                tbody {
-                    @for listed in orders {
-                        @let order = &listed.order;
+pub struct OrderIndexPage<'a> {
+    pub current_user: Option<&'a model::User>,
+    pub orders: &'a [ListedOrder],
+}
+
+impl Render for OrderIndexPage<'_> {
+    fn render(&self) -> Markup {
+        BaseLayout {
+            title: "My orders",
+            current_page: Nav::Orders,
+            current_user: self.current_user,
+            sidebar: None,
+            body: html! {
+                h1 { "My orders" }
+                table {
+                    thead {
                         tr {
-                            td { a href={ "/orders/" (order.order_id.as_i64()) } { "#" (order.order_id.as_i64()) } }
-                            td { a href={ "/items/" (order.item_id.as_i64()) } { (listed.item_name) } }
-                            td { (order_type(order)) }
-                            td { (format!("{:.2}", unit_price(order))) }
-                            td { (order.total_item_quantity) }
-                            td { (order.remaining_item_quantity) }
-                            td { (status(order)) }
-                            td {
-                                @if status(order) == "Open" {
-                                    form method="post" action={ "/orders/" (order.order_id.as_i64()) "/cancel" } {
-                                        button.secondary.outline type="submit" { "Cancel" }
+                            th { "Order" }
+                            th { "Item" }
+                            th { "Type" }
+                            th { "Unit price (SB)" }
+                            th { "Total quantity" }
+                            th { "Remaining" }
+                            th { "Status" }
+                            th {}
+                        }
+                    }
+                    tbody {
+                        @for listed in self.orders {
+                            @let order = &listed.order;
+                            tr {
+                                td { a href={ "/orders/" (order.order_id.as_i64()) } { "#" (order.order_id.as_i64()) } }
+                                td { a href={ "/items/" (order.item_id.as_i64()) } { (listed.item_name) } }
+                                td { (order_type(order)) }
+                                td { (format!("{:.2}", unit_price(order))) }
+                                td { (order.total_item_quantity) }
+                                td { (order.remaining_item_quantity) }
+                                td { (status(order)) }
+                                td {
+                                    @if status(order) == "Open" {
+                                        form method="post" action={ "/orders/" (order.order_id.as_i64()) "/cancel" } {
+                                            button.secondary.outline type="submit" { "Cancel" }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
-            }
-        },
-    })
+            },
+        }
+        .render()
+    }
 }

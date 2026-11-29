@@ -78,7 +78,9 @@ pub async fn run(
 fn render_error(message: &str) -> Result<Response<Body>, PageError> {
     Ok((
         StatusCode::UNPROCESSABLE_ENTITY,
-        html::render(view::login(Some(message))),
+        html::render(view::LoginPage {
+            error: Some(message),
+        }),
     )
         .into_response())
 }

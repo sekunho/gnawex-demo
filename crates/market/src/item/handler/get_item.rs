@@ -21,11 +21,11 @@ pub async fn run(
         return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found"));
     };
     let current_user = current_user.map(|CurrentUser(user)| user);
-    Ok(html::render(item::view::show(
-        current_user,
-        &item,
-        &orders,
-        None,
-        None,
-    )))
+    Ok(html::render(item::view::ViewItemPage {
+        current_user: current_user.as_ref(),
+        item: &item,
+        orders: &orders,
+        raw_form: None,
+        errors: None,
+    }))
 }

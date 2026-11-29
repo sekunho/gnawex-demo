@@ -23,10 +23,10 @@ pub async fn run(
     let Some((order, item, trades)) = order::service::get(&env.database, query).await? else {
         return Err(PageError::new(StatusCode::NOT_FOUND, "Order not found"));
     };
-    Ok(html::render(order::view::show(
-        Some(user),
-        &order,
-        &item,
-        &trades,
-    )))
+    Ok(html::render(order::view::ViewOrderPage {
+        current_user: Some(&user),
+        order: &order,
+        item: &item,
+        trades: &trades,
+    }))
 }

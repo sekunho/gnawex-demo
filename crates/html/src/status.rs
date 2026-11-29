@@ -1,73 +1,106 @@
-use maud::{Markup, html};
+use maud::{Markup, Render, html};
 
-use crate::{BaseLayout, Nav, base_layout};
+use crate::{BaseLayout, Nav};
 
-pub fn not_found(message: &str) -> Markup {
-    base_layout(BaseLayout {
-        title: "Not found",
-        nav: Nav::None,
-        current_user: None,
-        sidebar: None,
-        body: html! {
-            h1 { "404 Not found" }
-            p { (message) }
-            p { a href="/" { "Back home" } }
-        },
-    })
+pub struct NotFoundPage<'a> {
+    pub message: &'a str,
 }
 
-pub fn unauthorized(message: &str) -> Markup {
-    base_layout(BaseLayout {
-        title: "Log in required",
-        nav: Nav::None,
-        current_user: None,
-        sidebar: None,
-        body: html! {
-            h1 { "401 Log in required" }
-            p { (message) }
-            p { a href="/login" { "Log in" } }
-        },
-    })
+impl Render for NotFoundPage<'_> {
+    fn render(&self) -> Markup {
+        BaseLayout {
+            title: "Not found",
+            current_page: Nav::None,
+            current_user: None,
+            sidebar: None,
+            body: html! {
+                h1 { "404 Not found" }
+                p { (self.message) }
+                p { a href="/" { "Back home" } }
+            },
+        }
+        .render()
+    }
 }
 
-pub fn forbidden(message: &str) -> Markup {
-    base_layout(BaseLayout {
-        title: "Forbidden",
-        nav: Nav::None,
-        current_user: None,
-        sidebar: None,
-        body: html! {
-            h1 { "403 Forbidden" }
-            p { (message) }
-            p { a href="/" { "Back home" } }
-        },
-    })
+pub struct UnauthorizedPage<'a> {
+    pub message: &'a str,
 }
 
-pub fn server_error() -> Markup {
-    base_layout(BaseLayout {
-        title: "Something went wrong",
-        nav: Nav::None,
-        current_user: None,
-        sidebar: None,
-        body: html! {
-            h1 { "500 Server error" }
-            p role="alert" { "The server hit an error. It has been logged." }
-            p { a href="/" { "Back home" } }
-        },
-    })
+impl Render for UnauthorizedPage<'_> {
+    fn render(&self) -> Markup {
+        BaseLayout {
+            title: "Log in required",
+            current_page: Nav::None,
+            current_user: None,
+            sidebar: None,
+            body: html! {
+                h1 { "401 Log in required" }
+                p { (self.message) }
+                p { a href="/login" { "Log in" } }
+            },
+        }
+        .render()
+    }
 }
 
-pub fn too_many_requests(message: &str) -> Markup {
-    base_layout(BaseLayout {
-        title: "Too many requests",
-        nav: Nav::None,
-        current_user: None,
-        sidebar: None,
-        body: html! {
-            h1 { "429 Too many requests" }
-            p { (message) }
-            p { a href="/" { "Back home" } }
-        },
-    })
+pub struct ForbiddenPage<'a> {
+    pub message: &'a str,
+}
+
+impl Render for ForbiddenPage<'_> {
+    fn render(&self) -> Markup {
+        BaseLayout {
+            title: "Forbidden",
+            current_page: Nav::None,
+            current_user: None,
+            sidebar: None,
+            body: html! {
+                h1 { "403 Forbidden" }
+                p { (self.message) }
+                p { a href="/" { "Back home" } }
+            },
+        }
+        .render()
+    }
+}
+
+pub struct ServerErrorPage;
+
+impl Render for ServerErrorPage {
+    fn render(&self) -> Markup {
+        BaseLayout {
+            title: "Something went wrong",
+            current_page: Nav::None,
+            current_user: None,
+            sidebar: None,
+            body: html! {
+                h1 { "500 Server error" }
+                p role="alert" { "The server hit an error. It has been logged." }
+                p { a href="/" { "Back home" } }
+            },
+        }
+        .render()
+    }
+}
+
+pub struct TooManyRequestsPage<'a> {
+    pub message: &'a str,
+}
+
+impl Render for TooManyRequestsPage<'_> {
+    fn render(&self) -> Markup {
+        BaseLayout {
+            title: "Too many requests",
+            current_page: Nav::None,
+            current_user: None,
+            sidebar: None,
+            body: html! {
+                h1 { "429 Too many requests" }
+                p { (self.message) }
+                p { a href="/" { "Back home" } }
+            },
+        }
+        .render()
+    }
 }
