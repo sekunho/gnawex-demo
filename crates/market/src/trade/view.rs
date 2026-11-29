@@ -24,6 +24,36 @@ pub(crate) fn status(trade: &MatchedTrade) -> &'static str {
     }
 }
 
+pub(crate) fn confirm_button(trade: &MatchedTrade) -> Markup {
+    let confirmed = match trade.order_type {
+        OrderType::Buy => trade.trade.buyer_received_at.is_some(),
+        OrderType::Sell => trade.trade.seller_received_at.is_some(),
+    };
+
+    html! {
+        @if confirmed {
+            "Confirmed"
+        } @else {
+            form method="post" action={ "/trades/" (trade.trade.trade_id.as_i64()) "/confirm" } {
+                button type="submit" { "I received it" }
+            }
+        }
+    }
+}
+
+pub(crate) fn report_button(trade: &MatchedTrade) -> Markup {
+    let settled =
+        trade.trade.buyer_received_at.is_some() && trade.trade.seller_received_at.is_some();
+
+    html! {
+        @if !settled && !trade.disputed {
+            form method="post" action={ "/trades/" (trade.trade.trade_id.as_i64()) "/report" } {
+                button.secondary.outline type="submit" { "Report a problem" }
+            }
+        }
+    }
+}
+
 pub struct TradeIndexPage<'a> {
     pub current_user: Option<&'a model::User>,
     pub trades: &'a [MatchedTrade],
@@ -54,10 +84,6 @@ impl Render for TradeIndexPage<'_> {
                     }
                     tbody {
                         @for trade in self.trades {
-                            @let confirmed = match trade.order_type {
-                                OrderType::Buy => trade.trade.buyer_received_at.is_some(),
-                                OrderType::Sell => trade.trade.seller_received_at.is_some(),
-                            };
                             tr {
                                 td { a href={ "/orders/" (trade.order_id.as_i64()) } { (trade.trade.trade_id.as_i64()) } }
                                 td { a href={ "/items/" (trade.item_id.as_i64()) } { (trade.item_name) } }
@@ -71,23 +97,8 @@ impl Render for TradeIndexPage<'_> {
                                 td { (trade.trade.item_quantity) }
                                 td { (trade.trade.total_price) }
                                 td { (status(trade)) }
-                                td {
-                                    @if confirmed {
-                                        "Confirmed"
-                                    } @else {
-                                        form method="post" action={ "/trades/" (trade.trade.trade_id.as_i64()) "/confirm" } {
-                                            button type="submit" { "I received it" }
-                                        }
-                                    }
-                                }
-                                td {
-                                    @let settled = trade.trade.buyer_received_at.is_some() && trade.trade.seller_received_at.is_some();
-                                    @if !settled && !trade.disputed {
-                                        form method="post" action={ "/trades/" (trade.trade.trade_id.as_i64()) "/report" } {
-                                            button.secondary.outline type="submit" { "Report a problem" }
-                                        }
-                                    }
-                                }
+                                td { (confirm_button(trade)) }
+                                td { (report_button(trade)) }
                             }
                         }
                     }

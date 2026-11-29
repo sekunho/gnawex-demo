@@ -53,6 +53,11 @@ impl Render for ViewOrderPage<'_> {
                         tr { th { "Remaining" } td { (self.order.remaining_item_quantity) } }
                     }
                 }
+                @if status == "Open" {
+                    form method="post" action={ "/orders/" (self.order.order_id.as_i64()) "/cancel" } {
+                        button.secondary.outline type="submit" { "Cancel order" }
+                    }
+                }
                 h2 { "Trades" }
                 table {
                     thead {
@@ -62,6 +67,8 @@ impl Render for ViewOrderPage<'_> {
                             th { "Quantity" }
                             th { "Total (SB)" }
                             th { "Status" }
+                            th {}
+                            th {}
                         }
                     }
                     tbody {
@@ -72,6 +79,8 @@ impl Render for ViewOrderPage<'_> {
                                 td { (trade.trade.item_quantity) }
                                 td { (trade.trade.total_price) }
                                 td { (crate::trade::view::status(trade)) }
+                                td { (crate::trade::view::confirm_button(trade)) }
+                                td { (crate::trade::view::report_button(trade)) }
                             }
                         }
                     }
