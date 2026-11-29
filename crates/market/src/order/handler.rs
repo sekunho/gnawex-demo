@@ -1,4 +1,4 @@
-pub(crate) mod get_order;
-pub(crate) mod get_orders;
-pub(crate) mod post_order;
-pub(crate) mod post_order_cancel;
+pub(crate) mod get_list_orders;
+pub(crate) mod get_view_order;
+pub(crate) mod post_cancel_order;
+pub(crate) mod post_place_order;

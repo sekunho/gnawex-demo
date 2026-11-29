@@ -1,2 +1,2 @@
-pub(crate) mod get_index;
-pub(crate) mod get_item;
+pub(crate) mod get_list_items;
+pub(crate) mod get_view_item;

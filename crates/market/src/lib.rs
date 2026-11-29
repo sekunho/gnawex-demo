@@ -18,31 +18,35 @@ impl HandlerEnv {
 
     pub fn routes(self) -> Router {
         axum::Router::new()
-            .route("/", routing::get(item::handler::get_index::run))
+            .route("/", routing::get(item::handler::get_list_items::run))
             .route(
                 "/items/{item_id}",
-                routing::get(item::handler::get_item::run),
+                routing::get(item::handler::get_view_item::run),
             )
             .route(
                 "/orders",
-                routing::get(order::handler::get_orders::run).post(order::handler::post_order::run),
+                routing::get(order::handler::get_list_orders::run)
+                    .post(order::handler::post_place_order::run),
             )
             .route(
                 "/orders/{order_id}",
-                routing::get(order::handler::get_order::run),
+                routing::get(order::handler::get_view_order::run),
             )
             .route(
                 "/orders/{order_id}/cancel",
-                routing::post(order::handler::post_order_cancel::run),
+                routing::post(order::handler::post_cancel_order::run),
             )
-            .route("/trades", routing::get(trade::handler::get_trades::run))
+            .route(
+                "/trades",
+                routing::get(trade::handler::get_list_trades::run),
+            )
             .route(
                 "/trades/{trade_id}/confirm",
-                routing::post(trade::handler::post_trade_confirm::run),
+                routing::post(trade::handler::post_confirm_trade::run),
             )
             .route(
                 "/trades/{trade_id}/report",
-                routing::post(dispute::handler::post_trade_report::run),
+                routing::post(dispute::handler::post_report_trade::run),
             )
             .with_state(Arc::new(self))
     }
