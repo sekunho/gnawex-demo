@@ -61,7 +61,7 @@ pub async fn run(
 
     if env
         .login_limiter
-        .check_key(&(ip.0, form.username.as_str().to_owned()))
+        .check_key(&(ip.0, form.username.clone()))
         .is_err()
     {
         tracing::warn!(

@@ -47,7 +47,7 @@ impl ToSql for HunterSnuid {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub struct Username(String);
 
 impl Username {
