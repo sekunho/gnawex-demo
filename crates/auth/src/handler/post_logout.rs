@@ -1,6 +1,6 @@
 use axum::{
     http::{HeaderName, HeaderValue},
-    response::{IntoResponse, Redirect, Response},
+    response::{IntoResponse, Redirect},
 };
 use su_auth::auth::{AuthHandle, LogoutFilter};
 
@@ -8,7 +8,7 @@ use crate::{SqliteBackend, client_ip::ClientIp};
 
 const CLEAR_SITE_DATA: HeaderName = HeaderName::from_static("clear-site-data");
 
-pub async fn run(ip: ClientIp, auth: AuthHandle<SqliteBackend>) -> Response {
+pub async fn run(ip: ClientIp, auth: AuthHandle<SqliteBackend>) -> impl IntoResponse {
     let user_id = auth.session_user_id().await.map(|id| *id.raw_id());
 
     match auth.logout(LogoutFilter::CurrentSession).await {
@@ -25,5 +25,4 @@ pub async fn run(ip: ClientIp, auth: AuthHandle<SqliteBackend>) -> Response {
         )],
         Redirect::to("/login"),
     )
-        .into_response()
 }
