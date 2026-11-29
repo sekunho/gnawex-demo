@@ -39,7 +39,7 @@ serde_core = { version = "1", default-features = false }
 
 # Templating
 maud = { git = "https://github.com/lambda-fairy/maud", rev = "b95c8494760c3bb640d2a973c4f69d29671e11db", features = ["axum"] }
-governor = { version = "0.10", default-features = false, features = ["std", "dashmap"] }
+governor = { version = "0.10", default-features = false, features = ["std"] }
 
 # LOLOLOLOGGINGGGGG
 tracing = { version = "0.1", default-features = false, features = ["std"] }
