@@ -6,7 +6,7 @@ pub mod sql;
 pub mod view;
 
 use std::{
-    sync::Arc,
+    sync::{Arc, LazyLock},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -18,6 +18,9 @@ use su_auth::{
     session::{AuthSession, SessionToken, SessionTokenHash, UserSession},
     user::{AuthUser, UserId},
 };
+
+static DUMMY_HASH: LazyLock<PasswordHash> =
+    LazyLock::new(|| PasswordHash::argon2_dummy_hash(&argon2::Argon2::default()));
 
 #[derive(Clone)]
 pub struct SqliteBackend {
@@ -193,8 +196,7 @@ impl AuthnBackend for SqliteBackend {
                 Ok(User { id, username })
             }
             None => {
-                let dummy = PasswordHash::argon2_dummy_hash(&ctx);
-                let _ = PasswordHash::argon2_verify(&ctx, &password, &dummy);
+                let _ = PasswordHash::argon2_verify(&ctx, &password, &DUMMY_HASH);
                 Err(AuthError::InvalidCredentials)
             }
         }
@@ -443,6 +445,8 @@ pub struct AuthState {
 }
 
 pub fn routes(database: Arc<su_sqlite::handle::Handle>) -> axum::Router {
+    LazyLock::force(&DUMMY_HASH);
+
     let state = AuthState {
         database,
         login_limiter: login_limit::limiter(),
