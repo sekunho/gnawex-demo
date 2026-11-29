@@ -1,13 +1,13 @@
 use auth::client_ip::ClientIp;
 use axum::{
     extract::Request,
-    http::{HeaderMap, Method, StatusCode, Uri, header},
+    http::{HeaderMap, Method, StatusCode},
     middleware::Next,
     response::{IntoResponse, Response},
 };
 
 pub async fn check(req: Request, next: Next) -> Response {
-    if is_allowed(req.method(), req.headers(), req.uri()) {
+    if is_allowed(req.method(), req.headers()) {
         next.run(req).await
     } else {
         let header = |name: &str| {
@@ -34,34 +34,19 @@ pub async fn check(req: Request, next: Next) -> Response {
     }
 }
 
-fn is_allowed(method: &Method, headers: &HeaderMap, uri: &Uri) -> bool {
+fn is_allowed(method: &Method, headers: &HeaderMap) -> bool {
     if matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS) {
         return true;
     }
 
-    if let Some(site) = headers.get("sec-fetch-site") {
-        return matches!(site.as_bytes(), b"same-origin" | b"none");
-    }
-
-    let Some(origin) = headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) else {
-        return false;
-    };
-    let host = headers
-        .get(header::HOST)
-        .and_then(|v| v.to_str().ok())
-        .or_else(|| uri.authority().map(|a| a.as_str()));
-    let Some(host) = host else {
-        return false;
-    };
-
-    origin
-        .split_once("://")
-        .is_some_and(|(_, origin_host)| origin_host == host)
+    headers
+        .get("sec-fetch-site")
+        .is_some_and(|site| matches!(site.as_bytes(), b"same-origin" | b"none"))
 }
 
 #[cfg(test)]
 mod tests {
-    use axum::http::{HeaderMap, HeaderValue, Method, Uri};
+    use axum::http::{HeaderMap, HeaderValue, Method};
 
     use super::is_allowed;
 
@@ -74,7 +59,7 @@ mod tests {
     }
 
     fn check(method: Method, pairs: &[(&'static str, &'static str)]) -> bool {
-        is_allowed(&method, &headers(pairs), &Uri::from_static("/login"))
+        is_allowed(&method, &headers(pairs))
     }
 
     #[test]
@@ -104,23 +89,10 @@ mod tests {
     }
 
     #[test]
-    fn matching_origin_is_allowed_without_fetch_metadata() {
-        assert!(check(
+    fn post_without_fetch_metadata_is_blocked() {
+        assert!(!check(
             Method::POST,
             &[("origin", "https://app.example"), ("host", "app.example")],
         ));
-    }
-
-    #[test]
-    fn foreign_origin_is_blocked_without_fetch_metadata() {
-        assert!(!check(
-            Method::POST,
-            &[("origin", "https://evil.example"), ("host", "app.example")],
-        ));
-    }
-
-    #[test]
-    fn post_without_either_header_is_blocked() {
-        assert!(!check(Method::POST, &[("host", "app.example")]));
     }
 }
