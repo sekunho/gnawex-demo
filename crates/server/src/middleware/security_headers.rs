@@ -22,7 +22,7 @@ pub async fn add(req: Request, next: Next) -> Response {
 
     headers.insert(
         header::STRICT_TRANSPORT_SECURITY,
-        HeaderValue::from_static("max-age=31536000; includeSubDomains"),
+        HeaderValue::from_static("max-age=63072000; includeSubDomains"),
     );
     headers.insert(
         header::X_CONTENT_TYPE_OPTIONS,
