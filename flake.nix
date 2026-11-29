@@ -27,6 +27,9 @@
           config.allowUnfree = true;
         }));
 
+      unstable = pkgs: inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+      sqlite = pkgs: pkgs.sqlite.overrideAttrs { inherit ((unstable pkgs).sqlite) version src patches; };
+
       fenix = pkgs: inputs.fenix.packages.${pkgs.stdenv.hostPlatform.system}.stable;
       craneLib = pkgs: (inputs.crane.mkLib pkgs).overrideToolchain (fenix pkgs).minimalToolchain;
       devCraneLib = pkgs: (inputs.crane.mkLib pkgs).overrideToolchain (fenix pkgs).toolchain;
@@ -43,12 +46,13 @@
 
       packages = forAllSystems (pkgs:
         let
-          server = pkgs.callPackage ./nix/packages/server.nix { craneLib = (craneLib pkgs); inherit assets; };
+          server = pkgs.callPackage ./nix/packages/server.nix { craneLib = (craneLib pkgs); inherit assets; sqlite = sqlite pkgs; };
 
           assets = pkgs.callPackage ./nix/packages/assets.nix { };
 
           app = pkgs.callPackage ./nix/packages/app.nix {
             inherit server;
+            sqlite = sqlite pkgs;
             inherit assets;
 
             sqitch = pkgs.lib.fileset.toSource {
@@ -73,7 +77,7 @@
 
               pkg-config
               sqitchSqlite
-              sqlite
+              (sqlite pkgs)
               sqlfluff
 
               just

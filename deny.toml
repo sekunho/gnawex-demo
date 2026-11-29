@@ -1,5 +1,7 @@
 [advisories]
-ignore = []
+ignore = [
+  { id = "RUSTSEC-2026-0459", reason = "not bundled and uses SQLite 3.54 from nixpkgs" },
+]
 
 [licenses]
 allow = [
