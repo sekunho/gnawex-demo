@@ -11,6 +11,14 @@ impl std::fmt::Display for OrderId {
     }
 }
 
+impl std::str::FromStr for OrderId {
+    type Err = std::num::ParseIntError;
+
+    fn from_str(id: &str) -> Result<Self, Self::Err> {
+        id.parse().map(Self)
+    }
+}
+
 impl ToSql for OrderId {
     fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
         self.0.to_sql()

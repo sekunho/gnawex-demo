@@ -8,13 +8,15 @@ use axum::{
 use html::PageError;
 use model::TradeId;
 use su_auth::user::CurrentUser;
+use su_axum::query::Query;
 
-use crate::{HandlerEnv, rate_limit, trade};
+use crate::{HandlerEnv, rate_limit, route::TradeActionRedirectTo, trade};
 
 pub async fn run(
     State(env): State<Arc<HandlerEnv>>,
     CurrentUser(user): CurrentUser<auth::SqliteBackend>,
     Path(trade_id): Path<TradeId>,
+    Query(redirect_to): Query<TradeActionRedirectTo>,
 ) -> Result<Redirect, PageError> {
     rate_limit::check(&env.action_limiter, user.id)?;
 
@@ -39,5 +41,5 @@ pub async fn run(
         %trade_id,
         "trade confirmed"
     );
-    Ok(Redirect::to("/trades"))
+    Ok(Redirect::to(redirect_to.to_string()))
 }

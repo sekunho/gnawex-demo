@@ -2,6 +2,7 @@ pub mod dispute;
 pub mod item;
 pub mod order;
 pub mod rate_limit;
+pub mod route;
 pub mod trade;
 
 use std::sync::Arc;
@@ -36,7 +37,7 @@ impl HandlerEnv {
                     .post(order::handler::post_place_order::run),
             )
             .route(
-                "/orders/{order_id}",
+                route::OrderViewPath::PATH,
                 routing::get(order::handler::get_view_order::run),
             )
             .route(
@@ -44,7 +45,7 @@ impl HandlerEnv {
                 routing::post(order::handler::post_cancel_order::run),
             )
             .route(
-                "/trades",
+                route::TradeIndexPath::PATH,
                 routing::get(trade::handler::get_list_trades::run),
             )
             .route(

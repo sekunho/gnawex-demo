@@ -2,6 +2,8 @@ use html::{BaseLayout, Nav};
 use maud::{Markup, Render, html};
 use model::{Item, ListedOrder, MatchedTrade, Order, OrderType};
 
+use crate::route::{OrderViewPath, TradeActionRedirectTo};
+
 fn order_type(order: &Order) -> &'static str {
     match order.order_type {
         OrderType::Buy => "Buy",
@@ -33,6 +35,7 @@ pub struct ViewOrderPage<'a> {
 impl Render for ViewOrderPage<'_> {
     fn render(&self) -> Markup {
         let order_type = order_type(self.order);
+        let redirect_to = TradeActionRedirectTo::ViewOrder(self.order.order_id);
         let status = status(self.order);
         let unit_price = unit_price(self.order);
 
@@ -79,8 +82,8 @@ impl Render for ViewOrderPage<'_> {
                                 td { (trade.trade.item_quantity) }
                                 td { (trade.trade.total_price) }
                                 td { (crate::trade::view::status(trade)) }
-                                td { (crate::trade::view::confirm_button(trade)) }
-                                td { (crate::trade::view::report_button(trade)) }
+                                td { (crate::trade::view::confirm_button(trade, &redirect_to)) }
+                                td { (crate::trade::view::report_button(trade, &redirect_to)) }
                             }
                         }
                     }
@@ -122,7 +125,7 @@ impl Render for OrderIndexPage<'_> {
                         @for listed in self.orders {
                             @let order = &listed.order;
                             tr {
-                                td { a href={ "/orders/" (order.order_id) } { "#" (order.order_id) } }
+                                td { a href=(OrderViewPath(order.order_id)) { "#" (order.order_id) } }
                                 td { a href={ "/items/" (order.item_id) } { (listed.item_name) } }
                                 td { (order_type(order)) }
                                 td { (format!("{:.2}", unit_price(order))) }

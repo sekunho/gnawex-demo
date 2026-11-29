@@ -167,7 +167,7 @@ pub async fn run(
         return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found"));
     };
 
-    Ok(Redirect::to(format!("/orders/{order_id}")).into_response())
+    Ok(Redirect::to(crate::route::OrderViewPath(order_id).to_string()).into_response())
 }
 
 fn gcd(mut a: i64, mut b: i64) -> i64 {
