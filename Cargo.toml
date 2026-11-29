@@ -24,7 +24,7 @@ database = { path = "crates/database" }
 # DB
 su_sqlite = { git = "https://github.com/sekunho/pkg.git", branch = "main" }
 su_auth = { git = "https://github.com/sekunho/pkg.git", branch = "main", features = ["rusqlite", "argon2"] }
-getrandom = { version = "0.3", default-features = false, features = ["std"] }
+getrandom = { version = "0.4", default-features = false, features = ["std"] }
 argon2 = { version = "0.6", default-features = false, features = ["password-hash", "getrandom", "alloc"] }
 deadpool-sqlite = { version = "0.14", default-features = false, features = [] }
 
@@ -38,7 +38,7 @@ tower-http = { version = "0.7", default-features = false, features = ["fs", "tim
 serde_core = { version = "1", default-features = false }
 
 # Templating
-maud = { version = "0.27", features = ["axum"] }
+maud = { git = "https://github.com/lambda-fairy/maud", rev = "b95c8494760c3bb640d2a973c4f69d29671e11db", features = ["axum"] }
 governor = { version = "0.10", default-features = false, features = ["std", "dashmap"] }
 
 # LOLOLOLOGGINGGGGG

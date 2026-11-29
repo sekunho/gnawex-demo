@@ -45,4 +45,5 @@ unknown-git = "deny"
 allow-git = [
   "https://github.com/sekunho/pkg.git",
   "https://github.com/tokio-rs/axum",
+  "https://github.com/lambda-fairy/maud",
 ]
