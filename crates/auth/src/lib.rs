@@ -461,7 +461,7 @@ pub fn routes(database: Arc<su_sqlite::handle::Handle>) -> axum::Router {
             "/signup",
             axum::routing::get(handler::get_signup::run).post(handler::post_signup::run),
         )
-        .route("/logout", axum::routing::get(handler::get_logout::run))
+        .route("/logout", axum::routing::post(handler::post_logout::run))
         .with_state(state)
         .layer(axum::middleware::from_fn_with_state(
             ip_limit::limiter(),

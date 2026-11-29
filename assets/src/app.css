@@ -96,3 +96,23 @@ th {
 [role="alert"] p:last-child {
   margin-bottom: 0;
 }
+
+nav form,
+nav form button[type="submit"] {
+  margin-bottom: 0;
+}
+
+nav form button[type="submit"] {
+  width: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--pico-primary);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+nav form button[type="submit"]:hover {
+  color: var(--pico-primary-hover);
+  text-decoration: underline;
+}

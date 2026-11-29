@@ -63,7 +63,7 @@ impl Render for BaseLayout<'_> {
                                         (nav_item(self.current_page, Nav::Orders, "/orders", "Orders"))
                                         (nav_item(self.current_page, Nav::Trades, "/trades", "Trades"))
                                         li { (user.username) }
-                                        li { a href="/logout" { "Logout" } }
+                                        li { form method="post" action="/logout" { button type="submit" { "Logout" } } }
                                     }
                                     None => {
                                         li { a href="/login" { "Login" } }
