@@ -11,25 +11,11 @@ pub async fn render(req: Request, next: Next) -> Response {
     let mut res = next.run(req).await;
 
     if let Some(err) = res.extensions_mut().remove::<html::PageError>() {
-        let page = match err.status {
-            StatusCode::NOT_FOUND => html::status::NotFoundPage {
-                message: &err.message,
-            }
-            .render(),
-            StatusCode::UNAUTHORIZED => html::status::UnauthorizedPage {
-                message: &err.message,
-            }
-            .render(),
-            StatusCode::FORBIDDEN => html::status::ForbiddenPage {
-                message: &err.message,
-            }
-            .render(),
-            StatusCode::TOO_MANY_REQUESTS => html::status::TooManyRequestsPage {
-                message: &err.message,
-            }
-            .render(),
-            _ => html::status::ServerErrorPage.render(),
-        };
+        let page = html::status::ErrorPage {
+            status: err.status,
+            message: &err.message,
+        }
+        .render();
 
         return (err.status, page).into_response();
     }
@@ -38,17 +24,14 @@ pub async fn render(req: Request, next: Next) -> Response {
         return res;
     };
 
-    let page = match failure {
-        AuthFailure::NoSession | AuthFailure::InvalidSession => html::status::UnauthorizedPage {
-            message: "Log in to see this page",
+    let (status, message) = match failure {
+        AuthFailure::NoSession | AuthFailure::InvalidSession => {
+            (StatusCode::UNAUTHORIZED, "Log in to see this page")
         }
-        .render(),
-        AuthFailure::NoPermission => html::status::ForbiddenPage {
-            message: "You do not have access to this page",
-        }
-        .render(),
-        _ => html::status::ServerErrorPage.render(),
+        AuthFailure::NoPermission => (StatusCode::FORBIDDEN, "You do not have access to this page"),
+        _ => (StatusCode::INTERNAL_SERVER_ERROR, ""),
     };
+    let page = html::status::ErrorPage { status, message }.render();
 
     let cookies: Vec<_> = res
         .headers()
