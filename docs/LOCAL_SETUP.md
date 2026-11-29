@@ -28,6 +28,7 @@ Set the same env vars the Nix shell sets:
 export APP_ENV=dev
 export APP_DATABASE_PATH=app.db
 export APP_SERVER_STATIC_ASSETS_PATH=assets
+export APP_PASSWORD_PEPPER=dev-pepper
 ```
 
 Then run it:

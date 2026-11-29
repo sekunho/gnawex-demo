@@ -7,6 +7,7 @@
 | `APP_ENV` | no | `prod` | `dev` | `prod` | `dev` or `prod`, anything else fails on boot |
 | `APP_DATABASE_PATH` | yes | | `app.db` | `/data/app.db` | SQLite file, also where sqitch deploys |
 | `APP_SERVER_STATIC_ASSETS_PATH` | yes | | `assets` | set by Nix | folder served at `/assets` |
+| `APP_PASSWORD_PEPPER` | yes | | `dev-pepper` | Fly secret | secret mixed into every password hash (Argon2 secret) |
 | `APP_SERVER_PORT` | no | `3000` | | `8080` | port the server listens on |
 | `APP_SERVER_VERSION` | no | `dev` | | set by Nix | logged on boot |
 | `APP_SERVER_COMMIT_HASH` | no | | | set by Nix | logged on boot |

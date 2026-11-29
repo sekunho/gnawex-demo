@@ -4,16 +4,16 @@ DELETE FROM "order"
 WHERE user_id IN (SELECT user_id FROM user WHERE username LIKE 'test\_%' ESCAPE '\');
 
 INSERT OR IGNORE INTO user (hunter_snuid, username, password_hash, verified_at) VALUES
-  ('9000000000000001', 'test_alice', '$argon2id$v=19$m=19456,t=2,p=1$Z25hd2V4ZGV2c2VlZHNhbHQ$20y8cJiOwpS/n6e4dVomqcQ4t1dh53eJREl1uC315fA', unixepoch()),
-  ('9000000000000002', 'test_bob', '$argon2id$v=19$m=19456,t=2,p=1$Z25hd2V4ZGV2c2VlZHNhbHQ$20y8cJiOwpS/n6e4dVomqcQ4t1dh53eJREl1uC315fA', unixepoch()),
-  ('9000000000000003', 'test_carol', '$argon2id$v=19$m=19456,t=2,p=1$Z25hd2V4ZGV2c2VlZHNhbHQ$20y8cJiOwpS/n6e4dVomqcQ4t1dh53eJREl1uC315fA', unixepoch());
+  ('9000000000000001', 'test_alice', '$argon2id$v=19$m=19456,t=2,p=1$Z25hd2V4ZGV2c2VlZHNhbHQ$P194Fgp1wBXQ5xdZHGOtv8cZr7Ck16Ly5gSx1x73LLM', unixepoch()),
+  ('9000000000000002', 'test_bob', '$argon2id$v=19$m=19456,t=2,p=1$Z25hd2V4ZGV2c2VlZHNhbHQ$P194Fgp1wBXQ5xdZHGOtv8cZr7Ck16Ly5gSx1x73LLM', unixepoch()),
+  ('9000000000000003', 'test_carol', '$argon2id$v=19$m=19456,t=2,p=1$Z25hd2V4ZGV2c2VlZHNhbHQ$P194Fgp1wBXQ5xdZHGOtv8cZr7Ck16Ly5gSx1x73LLM', unixepoch());
 
 WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 10)
 INSERT OR IGNORE INTO user (hunter_snuid, username, password_hash, verified_at)
 SELECT
   printf('9100000000%06d', i),
   printf('test_hunter%02d', i),
-  '$argon2id$v=19$m=19456,t=2,p=1$Z25hd2V4ZGV2c2VlZHNhbHQ$20y8cJiOwpS/n6e4dVomqcQ4t1dh53eJREl1uC315fA',
+  '$argon2id$v=19$m=19456,t=2,p=1$Z25hd2V4ZGV2c2VlZHNhbHQ$P194Fgp1wBXQ5xdZHGOtv8cZr7Ck16Ly5gSx1x73LLM',
   unixepoch()
 FROM n;
 

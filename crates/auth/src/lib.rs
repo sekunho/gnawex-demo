@@ -19,8 +19,22 @@ use su_auth::{
     user::{AuthUser, UserId},
 };
 
+static PEPPER: LazyLock<String> = LazyLock::new(|| {
+    std::env::var("APP_PASSWORD_PEPPER").expect("APP_PASSWORD_PEPPER is not present")
+});
+
+pub static ARGON2: LazyLock<argon2::Argon2<'static>> = LazyLock::new(|| {
+    argon2::Argon2::new_with_secret(
+        PEPPER.as_bytes(),
+        argon2::Algorithm::default(),
+        argon2::Version::default(),
+        argon2::Params::default(),
+    )
+    .expect("APP_PASSWORD_PEPPER is too long")
+});
+
 static DUMMY_HASH: LazyLock<PasswordHash> =
-    LazyLock::new(|| PasswordHash::argon2_dummy_hash(&argon2::Argon2::default()));
+    LazyLock::new(|| PasswordHash::argon2_dummy_hash(&ARGON2));
 
 #[derive(Clone)]
 pub struct SqliteBackend {
@@ -186,17 +200,17 @@ impl AuthnBackend for SqliteBackend {
                 )
                 .await??;
 
-        let ctx = argon2::Argon2::default();
+        let ctx = &ARGON2;
 
         match row {
             Some((id, username, hash)) => {
-                PasswordHash::argon2_verify(&ctx, &password, &hash)
+                PasswordHash::argon2_verify(ctx, &password, &hash)
                     .map_err(|_| AuthError::InvalidCredentials)?;
 
                 Ok(User { id, username })
             }
             None => {
-                let _ = PasswordHash::argon2_verify(&ctx, &password, &DUMMY_HASH);
+                let _ = PasswordHash::argon2_verify(ctx, &password, &DUMMY_HASH);
                 Err(AuthError::InvalidCredentials)
             }
         }

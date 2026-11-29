@@ -1,6 +1,5 @@
 use std::{path::PathBuf, sync::Arc};
 
-use argon2::PasswordHasher as _;
 use auth::{Credentials, SqliteBackend};
 use axum::{
     Router,
@@ -37,10 +36,9 @@ pub fn database(name: &str) -> (PathBuf, SqliteBackend) {
     ))
     .unwrap();
 
-    let hash = argon2::Argon2::default()
-        .hash_password(PASSWORD.as_bytes())
-        .unwrap()
-        .to_string();
+    let hash =
+        su_auth::password::PasswordHash::argon2_hash(&auth::ARGON2, &PASSWORD.to_string().into())
+            .unwrap();
 
     conn.execute(
         "INSERT INTO user (user_id, hunter_snuid, username, password_hash) VALUES (?1, '1', ?2, ?3)",

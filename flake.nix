@@ -98,6 +98,7 @@
             APP_ENV = "dev";
             APP_DATABASE_PATH = "app.db";
             APP_SERVER_STATIC_ASSETS_PATH = "assets";
+            APP_PASSWORD_PEPPER = "dev-pepper";
           };
         });
     };

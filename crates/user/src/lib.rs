@@ -2,18 +2,17 @@ mod sql;
 
 use deadpool_sqlite::rusqlite;
 use model::HunterSnuid;
-use su_auth::password::{Password, PasswordHash};
+use su_auth::password::PasswordHash;
 
-pub struct NewUser {
+pub struct CreateUser {
     pub username: model::Username,
-    pub password: Password,
+    pub password_hash: PasswordHash,
     pub hunter_snuid: HunterSnuid,
 }
 
 #[derive(Debug)]
 pub enum CreateUserError {
     UsernameTaken,
-    Hash(argon2::password_hash::Error),
     Database(String),
 }
 
@@ -21,7 +20,6 @@ impl std::fmt::Display for CreateUserError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             CreateUserError::UsernameTaken => write!(f, "username is already taken"),
-            CreateUserError::Hash(err) => write!(f, "failed to hash password: {err}"),
             CreateUserError::Database(err) => write!(f, "database error: {err}"),
         }
     }
@@ -57,19 +55,19 @@ impl From<rusqlite::Error> for CreateUserError {
 
 pub async fn create(
     database: &su_sqlite::handle::Handle,
-    new_user: NewUser,
+    new_user: CreateUser,
 ) -> Result<model::UserId, CreateUserError> {
-    let ctx = argon2::Argon2::default();
-    let hash =
-        PasswordHash::argon2_hash(&ctx, &new_user.password).map_err(CreateUserError::Hash)?;
-
     let conn = database.get_write_conn().await?;
 
     let id = conn
         .interact(move |conn| {
             conn.query_row(
                 sql::INSERT_USER_QUERY,
-                rusqlite::params![new_user.username, hash, new_user.hunter_snuid],
+                rusqlite::params![
+                    new_user.username,
+                    new_user.password_hash,
+                    new_user.hunter_snuid
+                ],
                 |row| row.get(0),
             )
         })

@@ -7,13 +7,13 @@ use axum::{
 use html::PageError;
 use maud::Render;
 use model::{HunterSnuid, Username};
-use su_auth::password::Password;
+use su_auth::password::{Password, PasswordHash};
 use su_axum::{
     deserialize::DeserializeFormUrlEncoded,
     field::{FieldError, FieldErrors, Fields},
     form::{Form, FormRejection},
 };
-use user::{CreateUserError, NewUser};
+use user::{CreateUser, CreateUserError};
 
 use crate::{AuthState, client_ip::ClientIp, view};
 
@@ -89,9 +89,20 @@ pub async fn run(
 
     let username = form.username.clone();
 
-    let new_user = NewUser {
+    let password_hash = match PasswordHash::argon2_hash(&crate::ARGON2, &form.password) {
+        Ok(password_hash) => password_hash,
+        Err(err) => {
+            tracing::error!(event = "signup_failed", ?username, %ip, error = %err, "signup failed");
+            return Err(PageError::new(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Something went wrong",
+            ));
+        }
+    };
+
+    let new_user = CreateUser {
         username: form.username,
-        password: form.password,
+        password_hash,
         hunter_snuid: form.hunter_snuid,
     };
 
