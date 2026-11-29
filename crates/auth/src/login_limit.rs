@@ -1,8 +1,8 @@
-use std::{num::NonZeroU32, sync::Arc, time::Duration};
+use std::{net::IpAddr, num::NonZeroU32, sync::Arc, time::Duration};
 
 use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter};
 
-pub type LoginLimiter = Arc<DefaultKeyedRateLimiter<String>>;
+pub type LoginLimiter = Arc<DefaultKeyedRateLimiter<(Option<IpAddr>, String)>>;
 
 const ATTEMPTS: NonZeroU32 = NonZeroU32::new(5).unwrap();
 const WINDOW: Duration = Duration::from_secs(15 * 60);
@@ -32,18 +32,23 @@ pub fn limiter() -> LoginLimiter {
 
 #[cfg(test)]
 mod tests {
+    use std::net::IpAddr;
+
     use governor::RateLimiter;
 
     use super::{ATTEMPTS, quota};
 
     #[test]
-    fn five_attempts_then_blocked_per_username() {
+    fn five_attempts_then_blocked_per_ip_and_username() {
         let limiter = RateLimiter::keyed(quota());
+        let ip_a: Option<IpAddr> = Some("203.0.113.1".parse().unwrap());
+        let ip_b: Option<IpAddr> = Some("203.0.113.2".parse().unwrap());
 
         for _ in 0..ATTEMPTS.get() {
-            assert!(limiter.check_key(&"ada".to_string()).is_ok());
+            assert!(limiter.check_key(&(ip_a, "ada".to_string())).is_ok());
         }
-        assert!(limiter.check_key(&"ada".to_string()).is_err());
-        assert!(limiter.check_key(&"grace".to_string()).is_ok());
+        assert!(limiter.check_key(&(ip_a, "ada".to_string())).is_err());
+        assert!(limiter.check_key(&(ip_b, "ada".to_string())).is_ok());
+        assert!(limiter.check_key(&(ip_a, "grace".to_string())).is_ok());
     }
 }

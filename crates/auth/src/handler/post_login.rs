@@ -44,7 +44,11 @@ pub async fn run(
         return render_error("Enter a username and password");
     };
 
-    if state.login_limiter.check_key(&form.username).is_err() {
+    if state
+        .login_limiter
+        .check_key(&(ip.0, form.username.clone()))
+        .is_err()
+    {
         tracing::warn!(
             event = "login_rate_limited",
             username = %form.username,
