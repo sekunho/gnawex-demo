@@ -1,4 +1,4 @@
-use database::error::DbError;
+use database::error::DatabaseError;
 use deadpool_sqlite::rusqlite::{self, TransactionBehavior};
 use model::{Item, MatchedTrade, Order, OrderId, OrderType};
 
@@ -8,7 +8,7 @@ use crate::trade::repository::{self as trade_repository, CreateTrade};
 pub async fn create(
     db_handle: &su_sqlite::handle::Handle,
     new_order: CreateOrder,
-) -> Result<Option<OrderId>, DbError> {
+) -> Result<Option<OrderId>, DatabaseError> {
     let conn = db_handle.get_write_conn().await?;
     let order_id = conn
         .interact(move |conn| -> Result<Option<OrderId>, rusqlite::Error> {
@@ -90,7 +90,7 @@ pub async fn create(
 pub async fn get(
     db_handle: &su_sqlite::handle::Handle,
     query: repository::GetOrder,
-) -> Result<Option<(Order, Item, Vec<MatchedTrade>)>, DbError> {
+) -> Result<Option<(Order, Item, Vec<MatchedTrade>)>, DatabaseError> {
     let conn = db_handle.get_read_conn().await?;
     let order = conn
         .interact(
@@ -113,7 +113,7 @@ pub async fn get(
 pub async fn cancel(
     db_handle: &su_sqlite::handle::Handle,
     cancel: repository::CancelOrder,
-) -> Result<bool, DbError> {
+) -> Result<bool, DatabaseError> {
     let conn = db_handle.get_write_conn().await?;
     let cancelled = conn
         .interact(move |conn| -> Result<bool, rusqlite::Error> {
@@ -129,7 +129,7 @@ pub async fn cancel(
 pub async fn list(
     db_handle: &su_sqlite::handle::Handle,
     user_id: model::UserId,
-) -> Result<Vec<model::ListedOrder>, DbError> {
+) -> Result<Vec<model::ListedOrder>, DatabaseError> {
     let conn = db_handle.get_read_conn().await?;
     let orders = conn
         .interact(

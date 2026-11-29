@@ -1,4 +1,6 @@
-use database::error::DbError;
+use std::error::Error;
+
+use database::error::DatabaseError;
 use deadpool_sqlite::rusqlite;
 use model::{User, UserId, Username};
 use su_auth::password::PasswordHash;
@@ -8,29 +10,36 @@ use crate::repository::{self, CreateUser};
 #[derive(Debug)]
 pub enum CreateUserError {
     UsernameTaken,
-    Database(String),
+    Database(DatabaseError),
 }
 
 impl std::fmt::Display for CreateUserError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             CreateUserError::UsernameTaken => write!(f, "username is already taken"),
-            CreateUserError::Database(err) => write!(f, "database error: {err}"),
+            CreateUserError::Database(err) => write!(f, "{err}"),
         }
     }
 }
 
-impl std::error::Error for CreateUserError {}
+impl Error for CreateUserError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            CreateUserError::UsernameTaken => None,
+            CreateUserError::Database(err) => Some(err),
+        }
+    }
+}
 
 impl From<deadpool_sqlite::PoolError> for CreateUserError {
     fn from(err: deadpool_sqlite::PoolError) -> Self {
-        CreateUserError::Database(err.to_string())
+        CreateUserError::Database(err.into())
     }
 }
 
 impl From<deadpool_sqlite::InteractError> for CreateUserError {
     fn from(err: deadpool_sqlite::InteractError) -> Self {
-        CreateUserError::Database(err.to_string())
+        CreateUserError::Database(err.into())
     }
 }
 
@@ -43,7 +52,7 @@ impl From<rusqlite::Error> for CreateUserError {
             {
                 CreateUserError::UsernameTaken
             }
-            other => CreateUserError::Database(other.to_string()),
+            other => CreateUserError::Database(other.into()),
         }
     }
 }
@@ -69,7 +78,7 @@ pub async fn create(
 pub async fn get_by_username(
     db_handle: &su_sqlite::handle::Handle,
     username: Username,
-) -> Result<Option<(User, PasswordHash)>, DbError> {
+) -> Result<Option<(User, PasswordHash)>, DatabaseError> {
     let conn = db_handle.get_read_conn().await?;
 
     let user = conn

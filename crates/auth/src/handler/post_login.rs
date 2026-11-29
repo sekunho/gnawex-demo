@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Redirect},
 };
 use model::{ClientIp, Username};
-use su_auth::{auth::AuthHandle, password::Password};
+use su_auth::{auth::AuthHandle, error::LoginError, password::Password};
 use su_axum::{
     deserialize::DeserializeFormUrlEncoded,
     field::{FieldErrors, Fields},
@@ -87,7 +87,15 @@ pub async fn run(
             tracing::info!(event = "login_succeeded", ?username, %ip, "login succeeded");
             Ok(Redirect::to("/").into_response())
         }
-        Err(err) => {
+        Err(LoginError::Authenticate(err)) => {
+            tracing::warn!(event = "login_failed", ?username, %ip, reason = %err, "login failed");
+            render_error("Those credentials did not match")
+        }
+        Err(LoginError::CreateSession(err)) => {
+            tracing::error!(event = "login_failed", ?username, %ip, reason = %err, "login failed");
+            render_error("Those credentials did not match")
+        }
+        Err(err @ LoginError::AlreadyLoggedIn) => {
             tracing::warn!(event = "login_failed", ?username, %ip, reason = %err, "login failed");
             render_error("Those credentials did not match")
         }

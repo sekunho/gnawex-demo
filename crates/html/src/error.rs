@@ -2,7 +2,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use database::error::DbError;
+use database::error::DatabaseError;
 
 #[derive(Debug, Clone)]
 pub struct PageError {
@@ -31,10 +31,9 @@ impl IntoResponse for PageError {
     }
 }
 
-impl From<DbError> for PageError {
-    fn from(err: DbError) -> Self {
-        let cause = std::error::Error::source(&err).map(ToString::to_string);
-        tracing::error!(event = "db_error", error = %err, cause = cause.as_deref().unwrap_or("-"), "database error");
+impl From<DatabaseError> for PageError {
+    fn from(err: DatabaseError) -> Self {
+        tracing::error!(event = "db_error", error = %err, "database error");
         Self {
             status: StatusCode::INTERNAL_SERVER_ERROR,
             message: "Something wrong happened".to_string(),

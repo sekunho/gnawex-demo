@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use database::error::DatabaseError;
 use deadpool_sqlite::rusqlite;
 use model::User;
 use su_auth::{
@@ -10,7 +11,7 @@ use su_auth::{
 };
 
 use crate::{
-    error::AuthError,
+    error::AuthenticateError,
     password::{ARGON2, DUMMY_HASH},
     repository,
     session::{Session, now},
@@ -51,17 +52,13 @@ impl AuthnBackend for SqliteBackend {
     type Credentials = Credentials;
     type Session = Session;
 
-    type AuthenticateError = AuthError;
-    type CreateSessionError = AuthError;
-    type UpdateSessionError = AuthError;
-    type DeleteSessionError = AuthError;
-    type ValidateSessionError = AuthError;
-    type CheckVerificationCodeError = AuthError;
-    type GenerateVerificationCodeError = AuthError;
-    type UpdateVerificationCodeError = AuthError;
-    type DeleteVerificationCodeError = AuthError;
+    type AuthenticateError = AuthenticateError;
+    type CreateSessionError = DatabaseError;
+    type UpdateSessionError = DatabaseError;
+    type DeleteSessionError = DatabaseError;
+    type ValidateSessionError = DatabaseError;
 
-    async fn authenticate(&self, credentials: Credentials) -> Result<User, AuthError> {
+    async fn authenticate(&self, credentials: Credentials) -> Result<User, AuthenticateError> {
         let Credentials { username, password } = credentials;
 
         let row = user::service::get_by_username(&self.database_handle, username).await?;
@@ -71,13 +68,13 @@ impl AuthnBackend for SqliteBackend {
         match row {
             Some((user, hash)) => {
                 PasswordHash::argon2_verify(ctx, &password, &hash)
-                    .map_err(|_| AuthError::InvalidCredentials)?;
+                    .map_err(|_| AuthenticateError::InvalidCredentials)?;
 
                 Ok(user)
             }
             None => {
                 let _ = PasswordHash::argon2_verify(ctx, &password, &DUMMY_HASH);
-                Err(AuthError::InvalidCredentials)
+                Err(AuthenticateError::InvalidCredentials)
             }
         }
     }
@@ -85,7 +82,7 @@ impl AuthnBackend for SqliteBackend {
     async fn validate_session(
         &self,
         token: SessionTokenHash,
-    ) -> Result<Option<UserSession<Self>>, AuthError> {
+    ) -> Result<Option<UserSession<Self>>, DatabaseError> {
         let conn = self.database_handle.get_read_conn().await?;
 
         let user_session = conn
@@ -104,7 +101,7 @@ impl AuthnBackend for SqliteBackend {
         SessionToken::new(bytes.to_vec())
     }
 
-    async fn create_session(&self, session: Session) -> Result<Session, AuthError> {
+    async fn create_session(&self, session: Session) -> Result<Session, DatabaseError> {
         let conn = self.database_handle.get_write_conn().await?;
         let session = conn
             .interact(move |conn| -> Result<Session, rusqlite::Error> {
@@ -121,7 +118,7 @@ impl AuthnBackend for SqliteBackend {
     async fn delete_sessions(
         &self,
         filter: DeleteSessionsFilter<Self>,
-    ) -> Result<usize, AuthError> {
+    ) -> Result<usize, DatabaseError> {
         let conn = self.database_handle.get_write_conn().await?;
 
         let deleted = conn
@@ -148,7 +145,7 @@ impl AuthnBackend for SqliteBackend {
         Ok(deleted)
     }
 
-    async fn update_sessions(&self, sessions: &[Session]) -> Result<usize, AuthError> {
+    async fn update_sessions(&self, sessions: &[Session]) -> Result<usize, DatabaseError> {
         let conn = self.database_handle.get_write_conn().await?;
         let sessions = sessions.to_vec();
 

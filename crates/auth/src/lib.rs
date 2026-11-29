@@ -12,7 +12,7 @@ pub mod view;
 use std::sync::{Arc, LazyLock};
 
 pub use backend::{Credentials, SqliteBackend};
-pub use error::AuthError;
+pub use error::AuthenticateError;
 pub use password::ARGON2;
 pub use session::{
     MAX_SESSION_LIFETIME, REFRESH_AFTER, REFRESH_BATCH_SIZE, REFRESH_BUFFER,

@@ -1030,7 +1030,7 @@ dependencies = [
 [[package]]
 name = "su_auth"
 version = "0.1.0-alpha"
-source = "git+https://github.com/sekunho/pkg.git?branch=main#72ff9d63bc07988934aa14fc4848121ab5c42f45"
+source = "git+https://github.com/sekunho/pkg.git?branch=main#afd39ea8a0bbbd6f67e6558f2a902e58a088ab6c"
 dependencies = [
  "argon2",
  "axum-core",
@@ -1049,7 +1049,7 @@ dependencies = [
 [[package]]
 name = "su_axum"
 version = "0.1.0-alpha"
-source = "git+https://github.com/sekunho/pkg.git?branch=main#72ff9d63bc07988934aa14fc4848121ab5c42f45"
+source = "git+https://github.com/sekunho/pkg.git?branch=main#afd39ea8a0bbbd6f67e6558f2a902e58a088ab6c"
 dependencies = [
  "axum-core",
  "bytes",
@@ -1061,7 +1061,7 @@ dependencies = [
 [[package]]
 name = "su_sqlite"
 version = "0.1.0-alpha"
-source = "git+https://github.com/sekunho/pkg.git?branch=main#72ff9d63bc07988934aa14fc4848121ab5c42f45"
+source = "git+https://github.com/sekunho/pkg.git?branch=main#afd39ea8a0bbbd6f67e6558f2a902e58a088ab6c"
 dependencies = [
  "deadpool",
  "deadpool-sqlite",

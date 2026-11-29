@@ -1,10 +1,10 @@
-use database::error::DbError;
+use database::error::DatabaseError;
 use deadpool_sqlite::rusqlite;
 use model::Item;
 
 use crate::item;
 
-pub async fn list(db_handle: &su_sqlite::handle::Handle) -> Result<Vec<Item>, DbError> {
+pub async fn list(db_handle: &su_sqlite::handle::Handle) -> Result<Vec<Item>, DatabaseError> {
     let conn = db_handle.get_read_conn().await?;
     let items = conn
         .interact(|conn| -> Result<Vec<Item>, rusqlite::Error> {
@@ -18,7 +18,7 @@ pub async fn list(db_handle: &su_sqlite::handle::Handle) -> Result<Vec<Item>, Db
 pub async fn get(
     db_handle: &su_sqlite::handle::Handle,
     item_id: model::ItemId,
-) -> Result<Option<(Item, model::ItemOrders)>, DbError> {
+) -> Result<Option<(Item, model::ItemOrders)>, DatabaseError> {
     let conn = db_handle.get_read_conn().await?;
     let item = conn
         .interact(

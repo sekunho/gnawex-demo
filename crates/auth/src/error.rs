@@ -1,49 +1,33 @@
-use database::error::DbError;
-use deadpool_sqlite::rusqlite;
+use std::error::Error;
 
-#[derive(Clone, Debug)]
-pub enum AuthError {
-    Db(String),
-    Pool(String),
+use database::error::DatabaseError;
+
+#[derive(Debug)]
+pub enum AuthenticateError {
     InvalidCredentials,
+    Database(DatabaseError),
 }
 
-impl std::fmt::Display for AuthError {
+impl std::fmt::Display for AuthenticateError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            AuthError::Db(msg) => write!(f, "db: {msg}"),
-            AuthError::Pool(msg) => write!(f, "pool: {msg}"),
-            AuthError::InvalidCredentials => write!(f, "invalid credentials"),
+            AuthenticateError::InvalidCredentials => write!(f, "invalid credentials"),
+            AuthenticateError::Database(err) => write!(f, "{err}"),
         }
     }
 }
 
-impl std::error::Error for AuthError {}
-
-impl From<deadpool_sqlite::PoolError> for AuthError {
-    fn from(err: deadpool_sqlite::PoolError) -> Self {
-        Self::Pool(err.to_string())
-    }
-}
-
-impl From<deadpool_sqlite::InteractError> for AuthError {
-    fn from(err: deadpool_sqlite::InteractError) -> Self {
-        Self::Pool(err.to_string())
-    }
-}
-
-impl From<rusqlite::Error> for AuthError {
-    fn from(err: rusqlite::Error) -> Self {
-        Self::Db(err.to_string())
-    }
-}
-
-impl From<DbError> for AuthError {
-    fn from(err: DbError) -> Self {
-        match err {
-            DbError::Db(err) => Self::Db(err.to_string()),
-            DbError::Pool(err) => Self::Pool(err.to_string()),
-            DbError::Interact(err) => Self::Pool(err.to_string()),
+impl Error for AuthenticateError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            AuthenticateError::InvalidCredentials => None,
+            AuthenticateError::Database(err) => Some(err),
         }
+    }
+}
+
+impl From<DatabaseError> for AuthenticateError {
+    fn from(err: DatabaseError) -> Self {
+        Self::Database(err)
     }
 }

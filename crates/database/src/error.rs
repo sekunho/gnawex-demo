@@ -1,45 +1,45 @@
 use deadpool_sqlite::rusqlite;
 
 #[derive(Debug)]
-pub enum DbError {
+pub enum DatabaseError {
     Db(rusqlite::Error),
     Pool(deadpool_sqlite::PoolError),
     Interact(deadpool_sqlite::InteractError),
 }
 
-impl std::fmt::Display for DbError {
+impl std::fmt::Display for DatabaseError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            DbError::Db(_) => write!(f, "failed to query db"),
-            DbError::Pool(_) => write!(f, "failed to acquire from pool"),
-            DbError::Interact(_) => write!(f, "failed while interacting with db"),
+            DatabaseError::Db(err) => write!(f, "failed to query db: {err}"),
+            DatabaseError::Pool(err) => write!(f, "failed to acquire from pool: {err}"),
+            DatabaseError::Interact(err) => write!(f, "failed while interacting with db: {err}"),
         }
     }
 }
 
-impl std::error::Error for DbError {
+impl std::error::Error for DatabaseError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            DbError::Db(err) => Some(err),
-            DbError::Pool(err) => Some(err),
-            DbError::Interact(err) => Some(err),
+            DatabaseError::Db(err) => Some(err),
+            DatabaseError::Pool(err) => Some(err),
+            DatabaseError::Interact(err) => Some(err),
         }
     }
 }
 
-impl From<rusqlite::Error> for DbError {
+impl From<rusqlite::Error> for DatabaseError {
     fn from(err: rusqlite::Error) -> Self {
         Self::Db(err)
     }
 }
 
-impl From<deadpool_sqlite::PoolError> for DbError {
+impl From<deadpool_sqlite::PoolError> for DatabaseError {
     fn from(err: deadpool_sqlite::PoolError) -> Self {
         Self::Pool(err)
     }
 }
 
-impl From<deadpool_sqlite::InteractError> for DbError {
+impl From<deadpool_sqlite::InteractError> for DatabaseError {
     fn from(err: deadpool_sqlite::InteractError) -> Self {
         Self::Interact(err)
     }
