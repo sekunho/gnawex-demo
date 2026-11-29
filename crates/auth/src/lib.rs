@@ -82,17 +82,17 @@ pub struct Credentials {
 }
 
 impl AuthUser<SqliteBackend> for User {
-    type Id = i64;
+    type Id = model::UserId;
 
     fn id(&self) -> UserId<SqliteBackend> {
-        UserId::new(self.id.as_i64())
+        UserId::new(self.id)
     }
 }
 
 #[derive(Clone, Debug)]
 pub struct Session {
     token_hash: SessionTokenHash,
-    user_id: i64,
+    user_id: model::UserId,
     created_at: i64,
     expires_at: i64,
 }
@@ -210,7 +210,7 @@ impl AuthnBackend for SqliteBackend {
 
         let row = conn
             .interact(
-                move |conn| -> Result<Option<(i64, i64, i64, String)>, rusqlite::Error> {
+                move |conn| -> Result<Option<(model::UserId, i64, i64, String)>, rusqlite::Error> {
                     let txn = conn.transaction()?;
                     let mut statement =
                         txn.prepare_cached(sql::SELECT_USER_SESSION_BY_TOKEN_HASH_QUERY)?;
@@ -236,7 +236,7 @@ impl AuthnBackend for SqliteBackend {
                     expires_at,
                 },
                 user: User {
-                    id: model::UserId::new(user_id),
+                    id: user_id,
                     username,
                 },
             }),

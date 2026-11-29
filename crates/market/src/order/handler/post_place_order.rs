@@ -114,7 +114,7 @@ pub async fn run(
         Err(FormRejection::InvalidBody { errors, raw_form }) => {
             tracing::info!(
                 event = "order_rejected",
-                user_id = user.id.as_i64(),
+                user_id = %user.id,
                 reason = %errors,
                 "order rejected"
             );
@@ -157,7 +157,7 @@ pub async fn run(
     else {
         tracing::info!(
             event = "order_rejected",
-            user_id = user.id.as_i64(),
+            user_id = %user.id,
             item_id = form.item_id,
             reason = "unknown item",
             "order rejected"
@@ -165,7 +165,7 @@ pub async fn run(
         return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found"));
     };
 
-    Ok(Redirect::to(&format!("/orders/{}", order_id.as_i64())).into_response())
+    Ok(Redirect::to(&format!("/orders/{order_id}")).into_response())
 }
 
 fn gcd(mut a: i64, mut b: i64) -> i64 {

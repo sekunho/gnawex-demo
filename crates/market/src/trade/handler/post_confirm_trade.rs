@@ -14,18 +14,18 @@ use crate::{HandlerEnv, trade};
 pub async fn run(
     State(env): State<Arc<HandlerEnv>>,
     CurrentUser(user): CurrentUser<auth::SqliteBackend>,
-    Path(trade_id): Path<i64>,
+    Path(trade_id): Path<TradeId>,
 ) -> Result<Redirect, PageError> {
     let confirm = trade::repository::ConfirmTrade {
-        trade_id: TradeId::new(trade_id),
+        trade_id,
         user_id: user.id,
     };
 
     if !trade::service::confirm(&env.database, confirm).await? {
         tracing::info!(
             event = "trade_confirm_rejected",
-            user_id = user.id.as_i64(),
-            trade_id,
+            user_id = %user.id,
+            %trade_id,
             "trade confirm rejected"
         );
         return Err(PageError::new(StatusCode::NOT_FOUND, "Trade not found"));
@@ -33,8 +33,8 @@ pub async fn run(
 
     tracing::info!(
         event = "trade_confirmed",
-        user_id = user.id.as_i64(),
-        trade_id,
+        user_id = %user.id,
+        %trade_id,
         "trade confirmed"
     );
     Ok(Redirect::to("/trades"))

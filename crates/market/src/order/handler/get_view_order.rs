@@ -14,10 +14,10 @@ use crate::{HandlerEnv, order};
 pub async fn run(
     State(env): State<Arc<HandlerEnv>>,
     CurrentUser(user): CurrentUser<auth::SqliteBackend>,
-    Path(order_id): Path<i64>,
+    Path(order_id): Path<OrderId>,
 ) -> Result<Markup, PageError> {
     let query = order::repository::GetOrder {
-        order_id: OrderId::new(order_id),
+        order_id,
         user_id: user.id,
     };
     let Some((order, item, trades)) = order::service::get(&env.database, query).await? else {

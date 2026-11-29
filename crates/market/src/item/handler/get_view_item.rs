@@ -14,10 +14,9 @@ use crate::{HandlerEnv, item};
 pub async fn run(
     State(env): State<Arc<HandlerEnv>>,
     current_user: Option<CurrentUser<auth::SqliteBackend>>,
-    Path(item_id): Path<i64>,
+    Path(item_id): Path<ItemId>,
 ) -> Result<Markup, PageError> {
-    let Some((item, orders)) = item::service::get(&env.database, ItemId::new(item_id)).await?
-    else {
+    let Some((item, orders)) = item::service::get(&env.database, item_id).await? else {
         return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found"));
     };
     let current_user = current_user.map(|CurrentUser(user)| user);

@@ -34,7 +34,7 @@ pub(crate) fn confirm_button(trade: &MatchedTrade) -> Markup {
         @if confirmed {
             "Confirmed"
         } @else {
-            form method="post" action={ "/trades/" (trade.trade.trade_id.as_i64()) "/confirm" } {
+            form method="post" action={ "/trades/" (trade.trade.trade_id) "/confirm" } {
                 button type="submit" { "I received it" }
             }
         }
@@ -47,7 +47,7 @@ pub(crate) fn report_button(trade: &MatchedTrade) -> Markup {
 
     html! {
         @if !settled && !trade.disputed {
-            form method="post" action={ "/trades/" (trade.trade.trade_id.as_i64()) "/report" } {
+            form method="post" action={ "/trades/" (trade.trade.trade_id) "/report" } {
                 button.secondary.outline type="submit" { "Report a problem" }
             }
         }
@@ -85,8 +85,8 @@ impl Render for TradeIndexPage<'_> {
                     tbody {
                         @for trade in self.trades {
                             tr {
-                                td { a href={ "/orders/" (trade.order_id.as_i64()) } { (trade.trade.trade_id.as_i64()) } }
-                                td { a href={ "/items/" (trade.item_id.as_i64()) } { (trade.item_name) } }
+                                td { a href={ "/orders/" (trade.order_id) } { (trade.trade.trade_id) } }
+                                td { a href={ "/items/" (trade.item_id) } { (trade.item_name) } }
                                 td {
                                     @match trade.order_type {
                                         OrderType::Buy => "Buy",

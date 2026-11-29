@@ -33,6 +33,7 @@ axum = { git = "https://github.com/tokio-rs/axum", rev = "6ab6f99aac9428f1acc0e2
 su_axum = { git = "https://github.com/sekunho/pkg.git", branch = "feat/su_axum" }
 tokio = { version = "1", default-features = false, features = ["net", "rt-multi-thread", "signal", "sync"] }
 tower-http = { version = "0.7", default-features = false, features = ["fs", "timeout"] }
+serde_core = { version = "1", default-features = false }
 
 # Templating
 maud = { version = "0.27", features = ["axum"] }

@@ -14,18 +14,18 @@ use crate::{HandlerEnv, dispute};
 pub async fn run(
     State(env): State<Arc<HandlerEnv>>,
     CurrentUser(user): CurrentUser<auth::SqliteBackend>,
-    Path(trade_id): Path<i64>,
+    Path(trade_id): Path<TradeId>,
 ) -> Result<Redirect, PageError> {
     let new_dispute = dispute::repository::CreateDispute {
-        trade_id: TradeId::new(trade_id),
+        trade_id,
         reporter_user_id: user.id,
     };
 
     if !dispute::service::create(&env.database, new_dispute).await? {
         tracing::info!(
             event = "trade_report_rejected",
-            user_id = user.id.as_i64(),
-            trade_id,
+            user_id = %user.id,
+            %trade_id,
             "trade report rejected"
         );
         return Err(PageError::new(StatusCode::NOT_FOUND, "Trade not found"));
@@ -33,8 +33,8 @@ pub async fn run(
 
     tracing::info!(
         event = "trade_reported",
-        user_id = user.id.as_i64(),
-        trade_id,
+        user_id = %user.id,
+        %trade_id,
         "trade reported"
     );
     Ok(Redirect::to("/trades"))

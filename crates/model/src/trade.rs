@@ -5,19 +5,21 @@ use crate::{ItemId, OrderId, OrderType};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct TradeId(i64);
 
-impl TradeId {
-    pub fn new(id: i64) -> Self {
-        Self(id)
-    }
-
-    pub fn as_i64(self) -> i64 {
-        self.0
+impl std::fmt::Display for TradeId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
     }
 }
 
 impl ToSql for TradeId {
     fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
         self.0.to_sql()
+    }
+}
+
+impl<'de> serde_core::Deserialize<'de> for TradeId {
+    fn deserialize<D: serde_core::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        i64::deserialize(deserializer).map(Self)
     }
 }
 

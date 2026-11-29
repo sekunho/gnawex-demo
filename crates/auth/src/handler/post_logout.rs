@@ -12,7 +12,9 @@ pub async fn run(ip: ClientIp, auth: AuthHandle<SqliteBackend>) -> Response {
     let user_id = auth.session_user_id().await.map(|id| *id.raw_id());
 
     match auth.logout(LogoutFilter::CurrentSession).await {
-        Ok(()) => tracing::info!(event = "logout", user_id, %ip, "logged out"),
+        Ok(()) => {
+            tracing::info!(event = "logout", user_id = user_id.map(tracing::field::display), %ip, "logged out")
+        }
         Err(err) => tracing::info!(event = "logout_without_session", %ip, reason = %err, "logout"),
     }
 

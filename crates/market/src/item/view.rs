@@ -30,8 +30,8 @@ impl Render for CatalogPage<'_> {
                     tbody {
                         @for item in self.items {
                             tr {
-                                td { (item.item_id.as_i64()) }
-                                td { a href={"/items/" (item.item_id.as_i64())} { (item.name) } }
+                                td { (item.item_id) }
+                                td { a href={"/items/" (item.item_id)} { (item.name) } }
                                 td { (item.classification) }
                             }
                         }
@@ -87,7 +87,7 @@ impl Render for ViewItemPage<'_> {
                 (html::form::render_field_errors(self.errors))
                 article {
                     form.order-form method="post" action="/orders" {
-                        input type="hidden" name="item_id" value=(self.item.item_id.as_i64());
+                        input type="hidden" name="item_id" value=(self.item.item_id);
                         input type="hidden" name="batch_price";
                         input type="hidden" name="batch_size";
                         div.grid {

@@ -81,9 +81,17 @@ impl ItemId {
     pub fn new(id: i64) -> Self {
         Self(id)
     }
+}
 
-    pub fn as_i64(self) -> i64 {
-        self.0
+impl std::fmt::Display for ItemId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+impl<'de> serde_core::Deserialize<'de> for ItemId {
+    fn deserialize<D: serde_core::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        i64::deserialize(deserializer).map(Self)
     }
 }
 

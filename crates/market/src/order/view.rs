@@ -37,15 +37,15 @@ impl Render for ViewOrderPage<'_> {
         let unit_price = unit_price(self.order);
 
         BaseLayout {
-            title: &format!("Order {}", self.order.order_id.as_i64()),
+            title: &format!("Order {}", self.order.order_id),
             current_page: Nav::None,
             current_user: self.current_user,
             sidebar: None,
             body: html! {
-                h1 { "Order #" (self.order.order_id.as_i64()) }
+                h1 { "Order #" (self.order.order_id) }
                 table {
                     tbody {
-                        tr { th { "Item" } td { a href={"/items/" (self.item.item_id.as_i64())} { (self.item.name) } } }
+                        tr { th { "Item" } td { a href={"/items/" (self.item.item_id)} { (self.item.name) } } }
                         tr { th { "Type" } td { (order_type) } }
                         tr { th { "Status" } td { (status) } }
                         tr { th { "Unit price (SB)" } td { (format!("{unit_price:.2}")) } }
@@ -54,7 +54,7 @@ impl Render for ViewOrderPage<'_> {
                     }
                 }
                 @if status == "Open" {
-                    form method="post" action={ "/orders/" (self.order.order_id.as_i64()) "/cancel" } {
+                    form method="post" action={ "/orders/" (self.order.order_id) "/cancel" } {
                         button.secondary.outline type="submit" { "Cancel order" }
                     }
                 }
@@ -74,7 +74,7 @@ impl Render for ViewOrderPage<'_> {
                     tbody {
                         @for trade in self.trades {
                             tr {
-                                td { (trade.trade.trade_id.as_i64()) }
+                                td { (trade.trade.trade_id) }
                                 td { (crate::trade::view::counterparty(trade)) }
                                 td { (trade.trade.item_quantity) }
                                 td { (trade.trade.total_price) }
@@ -122,8 +122,8 @@ impl Render for OrderIndexPage<'_> {
                         @for listed in self.orders {
                             @let order = &listed.order;
                             tr {
-                                td { a href={ "/orders/" (order.order_id.as_i64()) } { "#" (order.order_id.as_i64()) } }
-                                td { a href={ "/items/" (order.item_id.as_i64()) } { (listed.item_name) } }
+                                td { a href={ "/orders/" (order.order_id) } { "#" (order.order_id) } }
+                                td { a href={ "/items/" (order.item_id) } { (listed.item_name) } }
                                 td { (order_type(order)) }
                                 td { (format!("{:.2}", unit_price(order))) }
                                 td { (order.total_item_quantity) }
@@ -131,7 +131,7 @@ impl Render for OrderIndexPage<'_> {
                                 td { (status(order)) }
                                 td {
                                     @if status(order) == "Open" {
-                                        form method="post" action={ "/orders/" (order.order_id.as_i64()) "/cancel" } {
+                                        form method="post" action={ "/orders/" (order.order_id) "/cancel" } {
                                             button.secondary.outline type="submit" { "Cancel" }
                                         }
                                     }
