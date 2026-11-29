@@ -95,7 +95,7 @@ impl ToSql for Username {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub struct UserId(i64);
 
 impl UserId {

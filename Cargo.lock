@@ -636,12 +636,14 @@ dependencies = [
  "axum",
  "database",
  "deadpool-sqlite",
+ "governor",
  "html",
  "maud",
  "model",
  "su_auth",
  "su_axum",
  "su_sqlite",
+ "tokio",
  "tracing",
 ]
 

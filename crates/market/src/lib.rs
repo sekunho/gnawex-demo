@@ -1,6 +1,7 @@
 pub mod dispute;
 pub mod item;
 pub mod order;
+pub mod rate_limit;
 pub mod trade;
 
 use std::sync::Arc;
@@ -9,11 +10,17 @@ use axum::{Router, routing};
 
 pub struct HandlerEnv {
     pub database: Arc<su_sqlite::handle::Handle>,
+    pub place_order_limiter: rate_limit::UserLimiter,
+    pub action_limiter: rate_limit::UserLimiter,
 }
 
 impl HandlerEnv {
     pub fn new(database: Arc<su_sqlite::handle::Handle>) -> Self {
-        Self { database }
+        Self {
+            database,
+            place_order_limiter: rate_limit::place_order_limiter(),
+            action_limiter: rate_limit::action_limiter(),
+        }
     }
 
     pub fn routes(self) -> Router {

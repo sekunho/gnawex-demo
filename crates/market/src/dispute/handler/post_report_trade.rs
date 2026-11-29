@@ -9,13 +9,15 @@ use html::PageError;
 use model::TradeId;
 use su_auth::user::CurrentUser;
 
-use crate::{HandlerEnv, dispute};
+use crate::{HandlerEnv, dispute, rate_limit};
 
 pub async fn run(
     State(env): State<Arc<HandlerEnv>>,
     CurrentUser(user): CurrentUser<auth::SqliteBackend>,
     Path(trade_id): Path<TradeId>,
 ) -> Result<Redirect, PageError> {
+    rate_limit::check(&env.action_limiter, user.id)?;
+
     let new_dispute = dispute::repository::CreateDispute {
         trade_id,
         reporter_user_id: user.id,

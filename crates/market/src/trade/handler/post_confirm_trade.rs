@@ -9,13 +9,15 @@ use html::PageError;
 use model::TradeId;
 use su_auth::user::CurrentUser;
 
-use crate::{HandlerEnv, trade};
+use crate::{HandlerEnv, rate_limit, trade};
 
 pub async fn run(
     State(env): State<Arc<HandlerEnv>>,
     CurrentUser(user): CurrentUser<auth::SqliteBackend>,
     Path(trade_id): Path<TradeId>,
 ) -> Result<Redirect, PageError> {
+    rate_limit::check(&env.action_limiter, user.id)?;
+
     let confirm = trade::repository::ConfirmTrade {
         trade_id,
         user_id: user.id,

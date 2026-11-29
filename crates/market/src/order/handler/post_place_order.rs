@@ -15,7 +15,7 @@ use su_axum::{
     form::{Form, FormRejection},
 };
 
-use crate::{HandlerEnv, item, order};
+use crate::{HandlerEnv, item, order, rate_limit};
 
 const MAX: i64 = 100_000;
 
@@ -109,6 +109,8 @@ pub async fn run(
     CurrentUser(user): CurrentUser<auth::SqliteBackend>,
     form: Result<Form<OrderForm>, FormRejection>,
 ) -> Result<Response, PageError> {
+    rate_limit::check(&env.place_order_limiter, user.id)?;
+
     let Form(form) = match form {
         Ok(form) => form,
         Err(FormRejection::InvalidBody { errors, raw_form }) => {

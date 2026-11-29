@@ -9,13 +9,15 @@ use html::PageError;
 use model::OrderId;
 use su_auth::user::CurrentUser;
 
-use crate::{HandlerEnv, order};
+use crate::{HandlerEnv, order, rate_limit};
 
 pub async fn run(
     State(env): State<Arc<HandlerEnv>>,
     CurrentUser(user): CurrentUser<auth::SqliteBackend>,
     Path(order_id): Path<OrderId>,
 ) -> Result<Redirect, PageError> {
+    rate_limit::check(&env.action_limiter, user.id)?;
+
     let cancel = order::repository::CancelOrder {
         order_id,
         user_id: user.id,

@@ -13,6 +13,8 @@ auth.workspace = true
 su_auth.workspace = true
 su_axum.workspace = true
 su_sqlite.workspace = true
+governor.workspace = true
+tokio = { workspace = true, features = ["time"] }
 html.workspace = true
 deadpool-sqlite.workspace = true
 
