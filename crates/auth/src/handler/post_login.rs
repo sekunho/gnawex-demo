@@ -13,6 +13,7 @@ use su_axum::{
 };
 
 use html::PageError;
+use maud::Render;
 
 use crate::{AuthState, Credentials, SqliteBackend, client_ip::ClientIp, view};
 
@@ -47,10 +48,11 @@ pub async fn run(
         Err(FormRejection::InvalidBody { errors, .. }) => {
             return Ok((
                 StatusCode::UNPROCESSABLE_ENTITY,
-                html::render(view::LoginPage {
+                view::LoginPage {
                     error: None,
                     errors: Some(&errors),
-                }),
+                }
+                .render(),
             )
                 .into_response());
         }
@@ -95,10 +97,11 @@ pub async fn run(
 fn render_error(message: &str) -> Result<Response<Body>, PageError> {
     Ok((
         StatusCode::UNPROCESSABLE_ENTITY,
-        html::render(view::LoginPage {
+        view::LoginPage {
             error: Some(message),
             errors: None,
-        }),
+        }
+        .render(),
     )
         .into_response())
 }

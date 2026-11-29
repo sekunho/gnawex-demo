@@ -1,10 +1,11 @@
-use axum::response::Html;
+use maud::{Markup, Render};
 
 use crate::view;
 
-pub async fn run() -> Html<String> {
-    html::render(view::LoginPage {
+pub async fn run() -> Markup {
+    view::LoginPage {
         error: None,
         errors: None,
-    })
+    }
+    .render()
 }

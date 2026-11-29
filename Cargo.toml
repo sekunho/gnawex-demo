@@ -35,7 +35,7 @@ tokio = { version = "1", default-features = false, features = ["net", "rt-multi-
 tower-http = { version = "0.7", default-features = false, features = ["fs", "timeout"] }
 
 # Templating
-maud = "0.27"
+maud = { version = "0.27", features = ["axum"] }
 governor = { version = "0.10", default-features = false, features = ["std", "dashmap"] }
 
 # LOLOLOLOGGINGGGGG

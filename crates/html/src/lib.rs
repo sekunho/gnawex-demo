@@ -2,7 +2,6 @@ mod error;
 pub mod form;
 pub mod status;
 
-use axum::response::Html;
 use maud::{DOCTYPE, Markup, Render, html};
 
 pub use error::{PageError, fallback};
@@ -15,10 +14,6 @@ pub enum Nav {
     Catalog,
     Orders,
     Trades,
-}
-
-pub fn render(page: impl Render) -> Html<String> {
-    Html(page.render().into_string())
 }
 
 fn nav_item(current_page: Nav, link: Nav, href: &str, label: &str) -> Markup {

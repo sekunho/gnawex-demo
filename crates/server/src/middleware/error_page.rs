@@ -4,6 +4,7 @@ use axum::{
     middleware::Next,
     response::{IntoResponse, Response},
 };
+use maud::Render;
 use su_auth::error::AuthFailure;
 
 pub async fn render(req: Request, next: Next) -> Response {
@@ -11,19 +12,23 @@ pub async fn render(req: Request, next: Next) -> Response {
 
     if let Some(err) = res.extensions_mut().remove::<html::PageError>() {
         let page = match err.status {
-            StatusCode::NOT_FOUND => html::render(html::status::NotFoundPage {
+            StatusCode::NOT_FOUND => html::status::NotFoundPage {
                 message: &err.message,
-            }),
-            StatusCode::UNAUTHORIZED => html::render(html::status::UnauthorizedPage {
+            }
+            .render(),
+            StatusCode::UNAUTHORIZED => html::status::UnauthorizedPage {
                 message: &err.message,
-            }),
-            StatusCode::FORBIDDEN => html::render(html::status::ForbiddenPage {
+            }
+            .render(),
+            StatusCode::FORBIDDEN => html::status::ForbiddenPage {
                 message: &err.message,
-            }),
-            StatusCode::TOO_MANY_REQUESTS => html::render(html::status::TooManyRequestsPage {
+            }
+            .render(),
+            StatusCode::TOO_MANY_REQUESTS => html::status::TooManyRequestsPage {
                 message: &err.message,
-            }),
-            _ => html::render(html::status::ServerErrorPage),
+            }
+            .render(),
+            _ => html::status::ServerErrorPage.render(),
         };
 
         return (err.status, page).into_response();
@@ -34,15 +39,15 @@ pub async fn render(req: Request, next: Next) -> Response {
     };
 
     let page = match failure {
-        AuthFailure::NoSession | AuthFailure::InvalidSession => {
-            html::render(html::status::UnauthorizedPage {
-                message: "Log in to see this page",
-            })
+        AuthFailure::NoSession | AuthFailure::InvalidSession => html::status::UnauthorizedPage {
+            message: "Log in to see this page",
         }
-        AuthFailure::NoPermission => html::render(html::status::ForbiddenPage {
+        .render(),
+        AuthFailure::NoPermission => html::status::ForbiddenPage {
             message: "You do not have access to this page",
-        }),
-        _ => html::render(html::status::ServerErrorPage),
+        }
+        .render(),
+        _ => html::status::ServerErrorPage.render(),
     };
 
     let cookies: Vec<_> = res

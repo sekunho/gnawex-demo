@@ -5,6 +5,7 @@ use axum::{
     response::{IntoResponse, Redirect},
 };
 use html::PageError;
+use maud::Render;
 use model::{HunterSnuid, Username};
 use su_auth::password::Password;
 use su_axum::{
@@ -75,10 +76,11 @@ pub async fn run(
         Err(FormRejection::InvalidBody { errors, .. }) => {
             return Ok((
                 StatusCode::UNPROCESSABLE_ENTITY,
-                html::render(view::SignupPage {
+                view::SignupPage {
                     error: None,
                     errors: Some(&errors),
-                }),
+                }
+                .render(),
             )
                 .into_response());
         }
@@ -115,10 +117,11 @@ pub async fn run(
 fn render_error(message: &str) -> Response<Body> {
     (
         StatusCode::UNPROCESSABLE_ENTITY,
-        html::render(view::SignupPage {
+        view::SignupPage {
             error: Some(message),
             errors: None,
-        }),
+        }
+        .render(),
     )
         .into_response()
 }

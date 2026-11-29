@@ -6,6 +6,7 @@ use axum::{
     response::{IntoResponse, Redirect, Response},
 };
 use html::PageError;
+use maud::Render;
 use model::{ItemId, OrderType};
 use su_auth::user::CurrentUser;
 use su_axum::{
@@ -136,7 +137,7 @@ pub async fn run(
                 raw_form: Some(&raw_form),
                 errors: Some(&errors),
             };
-            return Ok((StatusCode::UNPROCESSABLE_ENTITY, html::render(page)).into_response());
+            return Ok((StatusCode::UNPROCESSABLE_ENTITY, page.render()).into_response());
         }
         Err(_) => return Err(PageError::new(StatusCode::NOT_FOUND, "Item not found")),
     };
