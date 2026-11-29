@@ -2,9 +2,10 @@ use axum::{
     http::{HeaderName, HeaderValue},
     response::{IntoResponse, Redirect},
 };
+use model::ClientIp;
 use su_auth::auth::{AuthHandle, LogoutFilter};
 
-use crate::{SqliteBackend, client_ip::ClientIp};
+use crate::SqliteBackend;
 
 const CLEAR_SITE_DATA: HeaderName = HeaderName::from_static("clear-site-data");
 

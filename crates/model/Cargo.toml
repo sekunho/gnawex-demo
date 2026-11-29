@@ -8,6 +8,8 @@ version.workspace = true
 [dependencies]
 deadpool-sqlite.workspace = true
 serde_core.workspace = true
+axum-core.workspace = true
+http.workspace = true
 
 [lints]
 workspace = true

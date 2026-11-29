@@ -32,6 +32,7 @@ version = "0.1.0"
 dependencies = [
  "argon2",
  "axum",
+ "database",
  "deadpool-sqlite",
  "getrandom 0.3.4",
  "governor",
@@ -714,7 +715,9 @@ dependencies = [
 name = "model"
 version = "0.1.0"
 dependencies = [
+ "axum-core",
  "deadpool-sqlite",
+ "http",
  "serde_core",
 ]
 
@@ -927,6 +930,7 @@ dependencies = [
  "html",
  "market",
  "maud",
+ "model",
  "su_auth",
  "su_sqlite",
  "tokio",
@@ -1294,6 +1298,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 name = "user"
 version = "0.1.0"
 dependencies = [
+ "database",
  "deadpool-sqlite",
  "model",
  "su_auth",

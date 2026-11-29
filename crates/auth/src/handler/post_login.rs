@@ -4,7 +4,7 @@ use axum::{
     http::{Response, StatusCode},
     response::{IntoResponse, Redirect},
 };
-use model::Username;
+use model::{ClientIp, Username};
 use su_auth::{auth::AuthHandle, password::Password};
 use su_axum::{
     deserialize::DeserializeFormUrlEncoded,
@@ -15,7 +15,7 @@ use su_axum::{
 use html::PageError;
 use maud::Render;
 
-use crate::{AuthState, Credentials, SqliteBackend, client_ip::ClientIp, view};
+use crate::{Credentials, SqliteBackend, handler::HandlerEnv, view};
 
 pub struct LoginForm {
     pub username: Username,
@@ -38,7 +38,7 @@ impl DeserializeFormUrlEncoded for LoginForm {
 }
 
 pub async fn run(
-    State(state): State<AuthState>,
+    State(env): State<HandlerEnv>,
     ip: ClientIp,
     auth: AuthHandle<SqliteBackend>,
     form: Result<Form<LoginForm>, FormRejection>,
@@ -59,7 +59,7 @@ pub async fn run(
         Err(_) => return render_error("Enter a username and password"),
     };
 
-    if state
+    if env
         .login_limiter
         .check_key(&(ip.0, form.username.as_str().to_owned()))
         .is_err()

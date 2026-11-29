@@ -216,12 +216,9 @@ pub async fn run() -> Result<(), ServerError> {
 
     let app = app.layer(axum::middleware::from_fn(middleware::security_headers::add));
 
-    axum::serve(
-        listener,
-        app.into_make_service_with_connect_info::<SocketAddr>(),
-    )
-    .with_graceful_shutdown(shutdown_signal())
-    .await;
+    axum::serve(listener, app.into_make_service())
+        .with_graceful_shutdown(shutdown_signal())
+        .await;
 
     Ok(())
 }

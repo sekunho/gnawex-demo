@@ -1,3 +1,2 @@
 [net]
-# Use the git CLI so global url.insteadOf (https -> ssh) rewrites work
 git-fetch-with-cli = true

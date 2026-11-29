@@ -8,7 +8,7 @@ use axum::{
 };
 use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter};
 
-use crate::client_ip::ClientIp;
+use model::ClientIp;
 
 pub type Limiter = Arc<DefaultKeyedRateLimiter<IpAddr>>;
 
@@ -39,7 +39,7 @@ pub async fn check(State(limiter): State<Limiter>, req: Request, next: Next) -> 
         return next.run(req).await;
     }
 
-    let ip = ClientIp::from_request(req.headers(), req.extensions());
+    let ip = ClientIp::from_headers(req.headers());
     let Some(key) = ip.0 else {
         return next.run(req).await;
     };

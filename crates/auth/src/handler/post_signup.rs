@@ -6,16 +6,16 @@ use axum::{
 };
 use html::PageError;
 use maud::Render;
-use model::{HunterSnuid, Username};
+use model::{ClientIp, HunterSnuid, Username};
 use su_auth::password::{Password, PasswordHash};
 use su_axum::{
     deserialize::DeserializeFormUrlEncoded,
     field::{FieldError, FieldErrors, Fields},
     form::{Form, FormRejection},
 };
-use user::{CreateUser, CreateUserError};
+use user::{repository::CreateUser, service::CreateUserError};
 
-use crate::{AuthState, client_ip::ClientIp, view};
+use crate::{handler::HandlerEnv, view};
 
 const PASSWORD_MIN: usize = 16;
 const PASSWORD_MAX: usize = 80;
@@ -67,7 +67,7 @@ impl DeserializeFormUrlEncoded for SignupForm {
 }
 
 pub async fn run(
-    State(state): State<AuthState>,
+    State(env): State<HandlerEnv>,
     ip: ClientIp,
     form: Result<Form<SignupForm>, FormRejection>,
 ) -> Result<Response<Body>, PageError> {
@@ -106,7 +106,7 @@ pub async fn run(
         hunter_snuid: form.hunter_snuid,
     };
 
-    match user::create(&state.database, new_user).await {
+    match user::service::create(&env.database, new_user).await {
         Ok(_) => {
             tracing::info!(event = "signup_succeeded", ?username, %ip, "account created");
             Ok(Redirect::to("/login").into_response())

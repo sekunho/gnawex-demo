@@ -1,10 +1,10 @@
-use auth::client_ip::ClientIp;
 use axum::{
     extract::Request,
     http::{HeaderMap, Method, StatusCode},
     middleware::Next,
     response::{IntoResponse, Response},
 };
+use model::ClientIp;
 
 pub async fn check(req: Request, next: Next) -> Response {
     if is_allowed(req.method(), req.headers()) {
@@ -19,7 +19,7 @@ pub async fn check(req: Request, next: Next) -> Response {
         };
         tracing::warn!(
             event = "csrf_blocked",
-            ip = %ClientIp::from_request(req.headers(), req.extensions()),
+            ip = %ClientIp::from_headers(req.headers()),
             method = %req.method(),
             path = %req.uri().path(),
             sec_fetch_site = %header("sec-fetch-site"),

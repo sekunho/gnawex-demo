@@ -11,6 +11,7 @@ workspace = true
 [dependencies]
 auth.workspace = true
 html.workspace = true
+model.workspace = true
 maud.workspace = true
 market.workspace = true
 su_auth.workspace = true

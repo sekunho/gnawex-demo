@@ -1,6 +1,3 @@
-pub(crate) const SELECT_USER_BY_USERNAME_QUERY: &str =
-    include_str!("sql/select_user_by_username.sql");
-
 pub(crate) const SELECT_USER_SESSION_BY_TOKEN_HASH_QUERY: &str =
     include_str!("sql/select_user_session_by_token_hash.sql");
 
