@@ -62,28 +62,32 @@ impl Render for ViewOrderPage<'_> {
                     }
                 }
                 h2 { "Trades" }
-                table {
-                    thead {
-                        tr {
-                            th { "Trade" }
-                            th { "With" }
-                            th { "Quantity" }
-                            th { "Total (SB)" }
-                            th { "Status" }
-                            th {}
-                            th {}
-                        }
-                    }
-                    tbody {
-                        @for trade in self.trades {
+                @if self.trades.is_empty() {
+                    (crate::trade::view::no_trades())
+                } @else {
+                    table {
+                        thead {
                             tr {
-                                td { (trade.trade.trade_id) }
-                                td { (crate::trade::view::counterparty(trade)) }
-                                td { (trade.trade.item_quantity) }
-                                td { (trade.trade.total_price) }
-                                td { (crate::trade::view::status(trade)) }
-                                td { (crate::trade::view::confirm_button(trade, &redirect_to)) }
-                                td { (crate::trade::view::report_button(trade, &redirect_to)) }
+                                th { "Trade" }
+                                th { "With" }
+                                th { "Quantity" }
+                                th { "Total (SB)" }
+                                th { "Status" }
+                                th {}
+                                th {}
+                            }
+                        }
+                        tbody {
+                            @for trade in self.trades {
+                                tr {
+                                    td { (trade.trade.trade_id) }
+                                    td { (crate::trade::view::counterparty(trade)) }
+                                    td { (trade.trade.item_quantity) }
+                                    td { (trade.trade.total_price) }
+                                    td { (crate::trade::view::status(trade)) }
+                                    td { (crate::trade::view::confirm_button(trade, &redirect_to)) }
+                                    td { (crate::trade::view::report_button(trade, &redirect_to)) }
+                                }
                             }
                         }
                     }
@@ -108,34 +112,41 @@ impl Render for OrderIndexPage<'_> {
             sidebar: None,
             body: html! {
                 h1 { "My orders" }
-                table {
-                    thead {
-                        tr {
-                            th { "Order" }
-                            th { "Item" }
-                            th { "Type" }
-                            th { "Unit price (SB)" }
-                            th { "Total quantity" }
-                            th { "Remaining" }
-                            th { "Status" }
-                            th {}
-                        }
+                @if self.orders.is_empty() {
+                    div.empty-state {
+                        p { "You have no orders yet." }
+                        a href="/" role="button" { "View Catalog" }
                     }
-                    tbody {
-                        @for listed in self.orders {
-                            @let order = &listed.order;
+                } @else {
+                    table {
+                        thead {
                             tr {
-                                td { a href=(OrderViewPath(order.order_id)) { "#" (order.order_id) } }
-                                td { a href={ "/items/" (order.item_id) } { (listed.item_name) } }
-                                td { (order_type(order)) }
-                                td { (format!("{:.2}", unit_price(order))) }
-                                td { (order.total_item_quantity) }
-                                td { (order.remaining_item_quantity) }
-                                td { (status(order)) }
-                                td {
-                                    @if status(order) == "Open" {
-                                        form method="post" action={ "/orders/" (order.order_id) "/cancel" } {
-                                            button.secondary.outline type="submit" { "Cancel" }
+                                th { "Order" }
+                                th { "Item" }
+                                th { "Type" }
+                                th { "Unit price (SB)" }
+                                th { "Total quantity" }
+                                th { "Remaining" }
+                                th { "Status" }
+                                th {}
+                            }
+                        }
+                        tbody {
+                            @for listed in self.orders {
+                                @let order = &listed.order;
+                                tr {
+                                    td { a href=(OrderViewPath(order.order_id)) { "#" (order.order_id) } }
+                                    td { a href={ "/items/" (order.item_id) } { (listed.item_name) } }
+                                    td { (order_type(order)) }
+                                    td { (format!("{:.2}", unit_price(order))) }
+                                    td { (order.total_item_quantity) }
+                                    td { (order.remaining_item_quantity) }
+                                    td { (status(order)) }
+                                    td {
+                                        @if status(order) == "Open" {
+                                            form method="post" action={ "/orders/" (order.order_id) "/cancel" } {
+                                                button.secondary.outline type="submit" { "Cancel" }
+                                            }
                                         }
                                     }
                                 }

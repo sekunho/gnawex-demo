@@ -56,6 +56,14 @@ pub(crate) fn report_button(trade: &MatchedTrade, redirect_to: &TradeActionRedir
     }
 }
 
+pub(crate) fn no_trades() -> Markup {
+    html! {
+        div.empty-state {
+            p { "No trades yet." }
+        }
+    }
+}
+
 pub struct TradeIndexPage<'a> {
     pub current_user: Option<&'a model::User>,
     pub trades: &'a [MatchedTrade],
@@ -70,37 +78,41 @@ impl Render for TradeIndexPage<'_> {
             sidebar: None,
             body: html! {
                 h1 { "My trades" }
-                table {
-                    thead {
-                        tr {
-                            th { "Trade" }
-                            th { "Item" }
-                            th { "Side" }
-                            th { "With" }
-                            th { "Quantity" }
-                            th { "Total (SB)" }
-                            th { "Status" }
-                            th {}
-                            th {}
-                        }
-                    }
-                    tbody {
-                        @for trade in self.trades {
+                @if self.trades.is_empty() {
+                    (no_trades())
+                } @else {
+                    table {
+                        thead {
                             tr {
-                                td { a href=(OrderViewPath(trade.order_id)) { (trade.trade.trade_id) } }
-                                td { a href={ "/items/" (trade.item_id) } { (trade.item_name) } }
-                                td {
-                                    @match trade.order_type {
-                                        OrderType::Buy => "Buy",
-                                        OrderType::Sell => "Sell",
+                                th { "Trade" }
+                                th { "Item" }
+                                th { "Side" }
+                                th { "With" }
+                                th { "Quantity" }
+                                th { "Total (SB)" }
+                                th { "Status" }
+                                th {}
+                                th {}
+                            }
+                        }
+                        tbody {
+                            @for trade in self.trades {
+                                tr {
+                                    td { a href=(OrderViewPath(trade.order_id)) { (trade.trade.trade_id) } }
+                                    td { a href={ "/items/" (trade.item_id) } { (trade.item_name) } }
+                                    td {
+                                        @match trade.order_type {
+                                            OrderType::Buy => "Buy",
+                                            OrderType::Sell => "Sell",
+                                        }
                                     }
+                                    td { (counterparty(trade)) }
+                                    td { (trade.trade.item_quantity) }
+                                    td { (trade.trade.total_price) }
+                                    td { (status(trade)) }
+                                    td { (confirm_button(trade, &TradeActionRedirectTo::ListTrades)) }
+                                    td { (report_button(trade, &TradeActionRedirectTo::ListTrades)) }
                                 }
-                                td { (counterparty(trade)) }
-                                td { (trade.trade.item_quantity) }
-                                td { (trade.trade.total_price) }
-                                td { (status(trade)) }
-                                td { (confirm_button(trade, &TradeActionRedirectTo::ListTrades)) }
-                                td { (report_button(trade, &TradeActionRedirectTo::ListTrades)) }
                             }
                         }
                     }

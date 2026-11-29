@@ -116,3 +116,18 @@ nav form button[type="submit"]:hover {
   color: var(--pico-primary-hover);
   text-decoration: underline;
 }
+
+.empty-state {
+  padding: calc(var(--pico-spacing) * 1.5) var(--pico-spacing);
+  border: 1px dashed var(--pico-muted-color);
+  margin-bottom: var(--pico-block-spacing-vertical);
+}
+
+.empty-state p {
+  color: var(--pico-muted-color);
+}
+
+.empty-state p:last-child,
+.empty-state [role="button"] {
+  margin-bottom: 0;
+}
