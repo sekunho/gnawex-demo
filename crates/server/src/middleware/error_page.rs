@@ -1,6 +1,7 @@
 use axum::{
+    body::Body,
     extract::Request,
-    http::{StatusCode, header},
+    http::{HeaderValue, StatusCode, header},
     middleware::Next,
     response::{IntoResponse, Response},
 };
@@ -21,7 +22,7 @@ pub async fn render(req: Request, next: Next) -> Response {
     }
 
     let Some(failure) = res.extensions_mut().remove::<AuthFailure>() else {
-        return res;
+        return render_bare_error(res);
     };
 
     let (status, message) = match failure {
@@ -44,4 +45,33 @@ pub async fn render(req: Request, next: Next) -> Response {
         page.headers_mut().append(header::SET_COOKIE, cookie);
     }
     page
+}
+
+fn render_bare_error(res: Response) -> Response {
+    let status = res.status();
+    let is_html = res
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .is_some_and(|value| value.as_bytes().starts_with(b"text/html"));
+
+    if !(status.is_client_error() || status.is_server_error()) || is_html {
+        return res;
+    }
+
+    let message = match status {
+        StatusCode::BAD_REQUEST => "That address or form is not valid",
+        StatusCode::METHOD_NOT_ALLOWED => "That page does not accept this kind of request",
+        StatusCode::REQUEST_TIMEOUT => "That took too long. Try again.",
+        StatusCode::NOT_FOUND => "That page does not exist",
+        _ => "",
+    };
+    let page = html::status::ErrorPage { status, message }.render();
+
+    let (mut parts, _) = res.into_parts();
+    parts.headers.remove(header::CONTENT_LENGTH);
+    parts.headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("text/html; charset=utf-8"),
+    );
+    Response::from_parts(parts, Body::from(page.into_string()))
 }

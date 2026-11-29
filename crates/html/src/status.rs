@@ -11,6 +11,15 @@ pub struct ErrorPage<'a> {
 impl Render for ErrorPage<'_> {
     fn render(&self) -> Markup {
         let (title, heading, message) = match self.status {
+            StatusCode::BAD_REQUEST => ("Bad request", "400 Bad request", Some(self.message)),
+            StatusCode::METHOD_NOT_ALLOWED => (
+                "Method not allowed",
+                "405 Method not allowed",
+                Some(self.message),
+            ),
+            StatusCode::REQUEST_TIMEOUT => {
+                ("Request timeout", "408 Request timeout", Some(self.message))
+            }
             StatusCode::NOT_FOUND => ("Not found", "404 Not found", Some(self.message)),
             StatusCode::UNAUTHORIZED => {
                 ("Log in required", "401 Log in required", Some(self.message))

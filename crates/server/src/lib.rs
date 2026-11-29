@@ -198,9 +198,7 @@ pub async fn run() -> Result<(), ServerError> {
         })
         .route("/healthz", routing::get(|| async { StatusCode::OK }));
 
-    let app = app
-        .layer(axum::middleware::from_fn(middleware::csrf::check))
-        .layer(axum::middleware::from_fn(middleware::error_page::render));
+    let app = app.layer(axum::middleware::from_fn(middleware::csrf::check));
 
     let app = app.nest_service(
         "/assets",
@@ -213,6 +211,8 @@ pub async fn run() -> Result<(), ServerError> {
         StatusCode::REQUEST_TIMEOUT,
         REQUEST_TIMEOUT,
     ));
+
+    let app = app.layer(axum::middleware::from_fn(middleware::error_page::render));
 
     let app = app.layer(axum::middleware::from_fn(middleware::security_headers::add));
 
