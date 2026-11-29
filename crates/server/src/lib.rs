@@ -1,8 +1,9 @@
+mod health;
 mod middleware;
 
-use std::{net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
+use std::{future::IntoFuture, net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 
-use axum::{http::StatusCode, routing};
+use axum::http::StatusCode;
 use tokio::signal;
 
 const APP_ENV: &str = "APP_ENV";
@@ -12,6 +13,7 @@ const COMMIT_HASH: &str = "APP_SERVER_COMMIT_HASH";
 const VERSION: &str = "APP_SERVER_VERSION";
 const NIX_PATH: &str = "APP_SERVER_NIX_PATH";
 const SERVER_PORT: &str = "APP_SERVER_PORT";
+const HEALTH_PORT: u16 = 9090;
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -166,6 +168,9 @@ pub async fn run() -> Result<(), ServerError> {
     let addr = SocketAddr::from(([0, 0, 0, 0], server_config.port));
     let listener = tokio::net::TcpListener::bind(addr).await?;
 
+    let health_addr = SocketAddr::from(([0, 0, 0, 0], HEALTH_PORT));
+    let health_listener = tokio::net::TcpListener::bind(health_addr).await?;
+
     let market_env = market::HandlerEnv::new(db_handle.clone());
 
     let backend = auth::SqliteBackend::new(db_handle.clone());
@@ -196,44 +201,39 @@ pub async fn run() -> Result<(), ServerError> {
             max_session_lifetime: auth::MAX_SESSION_LIFETIME,
             refresh_buffer: Some(session_refresh_buffer_tx),
         })
-        .route("/healthz", routing::get(|| async { StatusCode::OK }));
+        .layer(axum::middleware::from_fn(middleware::csrf::check))
+        .nest_service(
+            "/assets",
+            tower_http::services::ServeDir::new(server_config.static_assets_path.as_path())
+                .precompressed_br()
+                .precompressed_gzip(),
+        )
+        .layer(tower_http::timeout::TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            REQUEST_TIMEOUT,
+        ))
+        .layer(axum::middleware::from_fn(middleware::error_page::render))
+        .layer(axum::middleware::from_fn(middleware::security_headers::add));
 
-    let app = app.layer(axum::middleware::from_fn(middleware::csrf::check));
+    let health = axum::serve(health_listener, health::routes(db_handle.clone()))
+        .with_graceful_shutdown(shutdown_signal());
+    let app =
+        axum::serve(listener, app.into_make_service()).with_graceful_shutdown(shutdown_signal());
 
-    let app = app.nest_service(
-        "/assets",
-        tower_http::services::ServeDir::new(server_config.static_assets_path.as_path())
-            .precompressed_br()
-            .precompressed_gzip(),
-    );
-
-    let app = app.layer(tower_http::timeout::TimeoutLayer::with_status_code(
-        StatusCode::REQUEST_TIMEOUT,
-        REQUEST_TIMEOUT,
-    ));
-
-    let app = app.layer(axum::middleware::from_fn(middleware::error_page::render));
-
-    let app = app.layer(axum::middleware::from_fn(middleware::security_headers::add));
-
-    axum::serve(listener, app.into_make_service())
-        .with_graceful_shutdown(shutdown_signal())
-        .await;
+    futures_util::future::join(health.into_future(), app.into_future()).await;
 
     Ok(())
 }
 
 async fn shutdown_signal() {
-    use std::future::Future;
-
-    let mut ctrl_c = Box::pin(async {
+    let ctrl_c = std::pin::pin!(async {
         signal::ctrl_c()
             .await
             .expect("failed to install Ctrl+C handler");
     });
 
     #[cfg(unix)]
-    let mut terminate = Box::pin(async {
+    let terminate = std::pin::pin!(async {
         signal::unix::signal(signal::unix::SignalKind::terminate())
             .expect("failed to install signal handler")
             .recv()
@@ -241,16 +241,7 @@ async fn shutdown_signal() {
     });
 
     #[cfg(not(unix))]
-    let mut terminate = Box::pin(std::future::pending::<()>());
+    let terminate = std::pin::pin!(std::future::pending::<()>());
 
-    std::future::poll_fn(|cx| {
-        if ctrl_c.as_mut().poll(cx).is_ready() {
-            return std::task::Poll::Ready(());
-        }
-        if terminate.as_mut().poll(cx).is_ready() {
-            return std::task::Poll::Ready(());
-        }
-        std::task::Poll::Pending
-    })
-    .await;
+    futures_util::future::select(ctrl_c, terminate).await;
 }

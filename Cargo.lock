@@ -232,6 +232,7 @@ name = "database"
 version = "0.1.0"
 dependencies = [
  "deadpool-sqlite",
+ "su_sqlite",
 ]
 
 [[package]]
@@ -880,6 +881,8 @@ version = "0.1.0"
 dependencies = [
  "auth",
  "axum",
+ "database",
+ "futures-util",
  "html",
  "market",
  "maud",

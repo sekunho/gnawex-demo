@@ -70,6 +70,14 @@
           docker = pkgs.callPackage ./nix/packages/docker.nix { inherit app; };
         });
 
+      checks = inputs.nixpkgs.lib.genAttrs [ "x86_64-linux" ] (system:
+        let
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
+        in
+        {
+          appSmokeTest = pkgs.callPackage ./nix/checks/app-smoke-test.nix { inherit (inputs.self.packages.${system}) app; };
+        });
+
       devShells = forAllSystems (pkgs: {
           default = (devCraneLib pkgs).devShell {
             packages = with pkgs; [

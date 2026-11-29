@@ -7,6 +7,7 @@ version.workspace = true
 
 [dependencies]
 deadpool-sqlite.workspace = true
+su_sqlite.workspace = true
 
 [lints]
 workspace = true

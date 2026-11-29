@@ -23,7 +23,10 @@ test: build-assets
 image-build:
     nix build .#packages.x86_64-linux.docker -o image.tar.gz
 
-push:
+app-smoke-test:
+    nix build .#checks.x86_64-linux.appSmokeTest -L
+
+push: app-smoke-test
     skopeo copy --dest-creds "x:$(flyctl auth token)" docker-archive:image.tar.gz docker://{{image}}
 
 deploy: push
