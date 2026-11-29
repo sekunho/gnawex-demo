@@ -51,7 +51,7 @@ pub async fn run(
     {
         tracing::warn!(
             event = "login_rate_limited",
-            username = %form.username,
+            username = ?form.username,
             %ip,
             "too many login attempts for username"
         );
@@ -69,11 +69,11 @@ pub async fn run(
 
     match auth.login(credentials).await {
         Ok(()) => {
-            tracing::info!(event = "login_succeeded", %username, %ip, "login succeeded");
+            tracing::info!(event = "login_succeeded", ?username, %ip, "login succeeded");
             Ok(Redirect::to("/").into_response())
         }
         Err(err) => {
-            tracing::warn!(event = "login_failed", %username, %ip, reason = %err, "login failed");
+            tracing::warn!(event = "login_failed", ?username, %ip, reason = %err, "login failed");
             render_error("Those credentials did not match")
         }
     }

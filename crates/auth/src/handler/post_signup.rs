@@ -80,15 +80,15 @@ pub async fn run(
 
     match user::create(&state.database, new_user).await {
         Ok(_) => {
-            tracing::info!(event = "signup_succeeded", %username, %ip, "account created");
+            tracing::info!(event = "signup_succeeded", ?username, %ip, "account created");
             Ok(Redirect::to("/login").into_response())
         }
         Err(CreateUserError::UsernameTaken) => {
-            tracing::info!(event = "signup_username_taken", %username, %ip, "signup rejected");
+            tracing::info!(event = "signup_username_taken", ?username, %ip, "signup rejected");
             Ok(render_error("That username is taken"))
         }
         Err(err) => {
-            tracing::error!(event = "signup_failed", %username, %ip, error = %err, "signup failed");
+            tracing::error!(event = "signup_failed", ?username, %ip, error = %err, "signup failed");
             Err(PageError::new(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "Something went wrong",
