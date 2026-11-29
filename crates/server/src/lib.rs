@@ -1,6 +1,6 @@
 mod middleware;
 
-use std::{net::SocketAddr, path::PathBuf, sync::Arc};
+use std::{net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 
 use axum::{http::StatusCode, routing};
 use tokio::signal;
@@ -12,6 +12,7 @@ const COMMIT_HASH: &str = "APP_SERVER_COMMIT_HASH";
 const VERSION: &str = "APP_SERVER_VERSION";
 const NIX_PATH: &str = "APP_SERVER_NIX_PATH";
 const SERVER_PORT: &str = "APP_SERVER_PORT";
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AppEnv {
@@ -207,6 +208,11 @@ pub async fn run() -> Result<(), ServerError> {
             .precompressed_br()
             .precompressed_gzip(),
     );
+
+    let app = app.layer(tower_http::timeout::TimeoutLayer::with_status_code(
+        StatusCode::REQUEST_TIMEOUT,
+        REQUEST_TIMEOUT,
+    ));
 
     let app = app.layer(axum::middleware::from_fn(middleware::security_headers::add));
 

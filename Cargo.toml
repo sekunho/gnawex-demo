@@ -32,7 +32,7 @@ deadpool-sqlite = { version = "0.14", default-features = false, features = [] }
 axum = { git = "https://github.com/tokio-rs/axum", rev = "6ab6f99aac9428f1acc0e21871e86f12a1e5384e", default-features = false, features = ["tokio", "http1"] }
 su_axum = { git = "https://github.com/sekunho/pkg.git", branch = "feat/su_axum" }
 tokio = { version = "1", default-features = false, features = ["net", "rt-multi-thread", "signal", "sync"] }
-tower-http = { version = "0.7", default-features = false, features = ["fs"] }
+tower-http = { version = "0.7", default-features = false, features = ["fs", "timeout"] }
 
 # Templating
 maud = "0.27"
