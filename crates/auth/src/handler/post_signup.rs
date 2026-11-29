@@ -5,10 +5,11 @@ use axum::{
     response::{IntoResponse, Redirect},
 };
 use html::PageError;
-use model::HunterSnuid;
+use model::{HunterSnuid, Username};
+use su_auth::password::Password;
 use su_axum::{
     deserialize::DeserializeFormUrlEncoded,
-    field::{FieldErrors, Fields},
+    field::{FieldError, FieldErrors, Fields},
     form::{Form, FormRejection},
 };
 use user::{CreateUserError, NewUser};
@@ -17,29 +18,49 @@ use crate::{AuthState, client_ip::ClientIp, view};
 
 const PASSWORD_MIN: usize = 16;
 const PASSWORD_MAX: usize = 80;
-const USERNAME_MIN: usize = 3;
 
 pub struct SignupForm {
-    pub username: String,
-    pub password: String,
+    pub username: Username,
+    pub password: Password,
     pub hunter_snuid: HunterSnuid,
 }
 
 impl DeserializeFormUrlEncoded for SignupForm {
     fn deserialize(mut fields: Fields) -> Result<Self, FieldErrors> {
-        let username = fields.required::<String>("username", "must be a string");
+        let username = fields.required::<Username>(
+            "username",
+            "Username must be 3 to 32 letters, numbers, _ or -",
+        );
         let password = fields.required::<String>("password", "must be a string");
-        let hunter_snuid = fields.required::<String>("hunter_snuid", "must be a string");
+        let hunter_snuid = fields.required::<HunterSnuid>(
+            "hunter_snuid",
+            "Hunter SNUID must be 1 to 64 letters, numbers, _ or -",
+        );
+
+        let password_is_invalid = password.as_ref().is_some_and(|password| {
+            !(PASSWORD_MIN..=PASSWORD_MAX).contains(&password.chars().count())
+        });
 
         match (username, password, hunter_snuid) {
-            (Some(username), Some(password), Some(hunter_snuid)) if fields.is_valid() => {
+            (Some(username), Some(password), Some(hunter_snuid))
+                if fields.is_valid() && !password_is_invalid =>
+            {
                 Ok(SignupForm {
                     username,
-                    password,
-                    hunter_snuid: HunterSnuid(hunter_snuid),
+                    password: password.into(),
+                    hunter_snuid,
                 })
             }
-            _ => Err(fields.into_error())?,
+            _ => {
+                let mut errors = fields.into_error();
+                if password_is_invalid {
+                    errors.0.push((
+                        "password",
+                        FieldError::Invalid("Password must be 16 to 80 characters"),
+                    ));
+                }
+                Err(errors)
+            }
         }
     }
 }
@@ -49,32 +70,26 @@ pub async fn run(
     ip: ClientIp,
     form: Result<Form<SignupForm>, FormRejection>,
 ) -> Result<Response<Body>, PageError> {
-    let Ok(Form(form)) = form else {
-        return Ok(render_error("Enter a username and password"));
+    let form = match form {
+        Ok(Form(form)) => form,
+        Err(FormRejection::InvalidBody { errors, .. }) => {
+            return Ok((
+                StatusCode::UNPROCESSABLE_ENTITY,
+                html::render(view::SignupPage {
+                    error: None,
+                    errors: Some(&errors),
+                }),
+            )
+                .into_response());
+        }
+        Err(_) => return Ok(render_error("Enter a username and password")),
     };
-
-    if form.username.chars().count() < USERNAME_MIN {
-        return Ok(render_error(&format!(
-            "Username must be at least {USERNAME_MIN} characters"
-        )));
-    }
-
-    if form.hunter_snuid.0.chars().any(char::is_whitespace) {
-        return Ok(render_error("Hunter SNUID can't have spaces"));
-    }
-
-    let length = form.password.chars().count();
-    if !(PASSWORD_MIN..=PASSWORD_MAX).contains(&length) {
-        return Ok(render_error(&format!(
-            "Password must be {PASSWORD_MIN} to {PASSWORD_MAX} characters"
-        )));
-    }
 
     let username = form.username.clone();
 
     let new_user = NewUser {
         username: form.username,
-        password: form.password.into(),
+        password: form.password,
         hunter_snuid: form.hunter_snuid,
     };
 
@@ -102,6 +117,7 @@ fn render_error(message: &str) -> Response<Body> {
         StatusCode::UNPROCESSABLE_ENTITY,
         html::render(view::SignupPage {
             error: Some(message),
+            errors: None,
         }),
     )
         .into_response()

@@ -77,7 +77,7 @@ impl From<rusqlite::Error> for AuthError {
 }
 
 pub struct Credentials {
-    pub username: String,
+    pub username: model::Username,
     pub password: Password,
 }
 

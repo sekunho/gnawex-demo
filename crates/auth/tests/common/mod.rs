@@ -58,7 +58,7 @@ pub fn database(name: &str) -> (PathBuf, SqliteBackend) {
 
 pub async fn login(auth: AuthHandle<SqliteBackend>) -> StatusCode {
     let credentials = Credentials {
-        username: USERNAME.to_string(),
+        username: model::Username::new(USERNAME.to_string()).unwrap(),
         password: PASSWORD.to_string().into(),
     };
 

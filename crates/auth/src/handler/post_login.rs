@@ -4,7 +4,8 @@ use axum::{
     http::{Response, StatusCode},
     response::{IntoResponse, Redirect},
 };
-use su_auth::auth::AuthHandle;
+use model::Username;
+use su_auth::{auth::AuthHandle, password::Password};
 use su_axum::{
     deserialize::DeserializeFormUrlEncoded,
     field::{FieldErrors, Fields},
@@ -16,19 +17,20 @@ use html::PageError;
 use crate::{AuthState, Credentials, SqliteBackend, client_ip::ClientIp, view};
 
 pub struct LoginForm {
-    pub username: String,
-    pub password: String,
+    pub username: Username,
+    pub password: Password,
 }
 
 impl DeserializeFormUrlEncoded for LoginForm {
     fn deserialize(mut fields: Fields) -> Result<Self, FieldErrors> {
-        let username = fields.required::<String>("username", "must be a string");
+        let username = fields.required::<Username>("username", "Those credentials did not match");
         let password = fields.required::<String>("password", "must be a string");
 
         match (username, password) {
-            (Some(username), Some(password)) if fields.is_valid() => {
-                Ok(LoginForm { username, password })
-            }
+            (Some(username), Some(password)) if fields.is_valid() => Ok(LoginForm {
+                username,
+                password: password.into(),
+            }),
             _ => Err(fields.into_error())?,
         }
     }
@@ -40,13 +42,24 @@ pub async fn run(
     auth: AuthHandle<SqliteBackend>,
     form: Result<Form<LoginForm>, FormRejection>,
 ) -> Result<Response<Body>, PageError> {
-    let Ok(Form(form)) = form else {
-        return render_error("Enter a username and password");
+    let form = match form {
+        Ok(Form(form)) => form,
+        Err(FormRejection::InvalidBody { errors, .. }) => {
+            return Ok((
+                StatusCode::UNPROCESSABLE_ENTITY,
+                html::render(view::LoginPage {
+                    error: None,
+                    errors: Some(&errors),
+                }),
+            )
+                .into_response());
+        }
+        Err(_) => return render_error("Enter a username and password"),
     };
 
     if state
         .login_limiter
-        .check_key(&(ip.0, form.username.clone()))
+        .check_key(&(ip.0, form.username.as_str().to_owned()))
         .is_err()
     {
         tracing::warn!(
@@ -64,7 +77,7 @@ pub async fn run(
     let username = form.username.clone();
     let credentials = Credentials {
         username: form.username,
-        password: form.password.into(),
+        password: form.password,
     };
 
     match auth.login(credentials).await {
@@ -84,6 +97,7 @@ fn render_error(message: &str) -> Result<Response<Body>, PageError> {
         StatusCode::UNPROCESSABLE_ENTITY,
         html::render(view::LoginPage {
             error: Some(message),
+            errors: None,
         }),
     )
         .into_response())

@@ -5,7 +5,7 @@ use model::HunterSnuid;
 use su_auth::password::{Password, PasswordHash};
 
 pub struct NewUser {
-    pub username: String,
+    pub username: model::Username,
     pub password: Password,
     pub hunter_snuid: HunterSnuid,
 }
