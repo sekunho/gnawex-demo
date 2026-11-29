@@ -11,5 +11,3 @@ pub(crate) const DELETE_SESSIONS_BY_USER_QUERY: &str =
 
 pub(crate) const DELETE_EXPIRED_SESSIONS_QUERY: &str =
     include_str!("sql/delete_expired_sessions.sql");
-
-pub(crate) const UPDATE_SESSION_EXPIRY_QUERY: &str = include_str!("sql/update_session_expiry.sql");

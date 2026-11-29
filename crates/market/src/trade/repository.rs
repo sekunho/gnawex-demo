@@ -1,5 +1,6 @@
 use deadpool_sqlite::rusqlite::{self, ToSql, Transaction};
 use model::{MatchedTrade, OrderId, TradeId, UserId};
+use su_sqlite::query::generate_value_rows;
 
 pub struct CreateTrade {
     pub buy_order_id: OrderId,
@@ -9,16 +10,23 @@ pub struct CreateTrade {
 }
 
 pub fn create(txn: &Transaction<'_>, trades: &[CreateTrade]) -> Result<(), rusqlite::Error> {
-    let mut statement = txn.prepare_cached(super::sql::INSERT_TRADE_QUERY)?;
-    for trade in trades {
-        let params: [&dyn ToSql; 4] = [
-            &trade.buy_order_id,
+    if trades.is_empty() {
+        return Ok(());
+    }
+
+    let values = generate_value_rows(trades.len(), 4);
+    let query = format!(include_str!("sql/insert_trade.sql"), values = values);
+    let params = trades.iter().flat_map(|trade| {
+        [
+            &trade.buy_order_id as &dyn ToSql,
             &trade.sell_order_id,
             &trade.item_quantity,
             &trade.total_price,
-        ];
-        statement.execute(params)?;
-    }
+        ]
+    });
+
+    txn.prepare_cached(&query)?
+        .execute(rusqlite::params_from_iter(params))?;
     Ok(())
 }
 

@@ -1,5 +1,6 @@
 use deadpool_sqlite::rusqlite::{self, OptionalExtension, ToSql, Transaction};
 use model::{ItemId, ListedOrder, Order, OrderId, OrderType, PooledOrder, UserId};
+use su_sqlite::query::generate_value_rows;
 
 pub struct CreateOrder {
     pub user_id: UserId,
@@ -71,11 +72,21 @@ pub fn get_matching_opposites(
 }
 
 pub fn update(txn: &Transaction<'_>, orders: &[UpdateOrder]) -> Result<(), rusqlite::Error> {
-    let mut statement = txn.prepare_cached(super::sql::UPDATE_ORDER_QUERY)?;
-    for order in orders {
-        let params: [&dyn ToSql; 2] = [&order.order_id, &order.remaining_item_quantity];
-        statement.execute(params)?;
+    if orders.is_empty() {
+        return Ok(());
     }
+
+    let values = generate_value_rows(orders.len(), 2);
+    let query = format!(include_str!("sql/update_order.sql"), values = values);
+    let params = orders.iter().flat_map(|order| {
+        [
+            &order.order_id as &dyn ToSql,
+            &order.remaining_item_quantity,
+        ]
+    });
+
+    txn.prepare_cached(&query)?
+        .execute(rusqlite::params_from_iter(params))?;
     Ok(())
 }
 

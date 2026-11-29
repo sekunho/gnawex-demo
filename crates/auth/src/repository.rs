@@ -1,6 +1,7 @@
-use deadpool_sqlite::rusqlite::{self, Transaction};
+use deadpool_sqlite::rusqlite::{self, ToSql, Transaction};
 use model::User;
 use su_auth::session::{SessionTokenHash, UserSession};
+use su_sqlite::query::generate_value_rows;
 
 use crate::{SqliteBackend, session::Session, sql};
 
@@ -65,14 +66,21 @@ pub fn update_session_expiry(
     txn: &Transaction<'_>,
     sessions: &[Session],
 ) -> Result<usize, rusqlite::Error> {
-    let mut statement = txn.prepare_cached(sql::UPDATE_SESSION_EXPIRY_QUERY)?;
-    let mut updated = 0;
-
-    for session in sessions {
-        updated += statement.execute(rusqlite::params![session.token_hash, session.expires_at])?;
+    if sessions.is_empty() {
+        return Ok(0);
     }
 
-    Ok(updated)
+    let values = generate_value_rows(sessions.len(), 2);
+    let query = format!(
+        include_str!("sql/update_session_expiry.sql"),
+        values = values
+    );
+    let params = sessions
+        .iter()
+        .flat_map(|session| [&session.token_hash as &dyn ToSql, &session.expires_at]);
+
+    txn.prepare_cached(&query)?
+        .execute(rusqlite::params_from_iter(params))
 }
 
 #[cfg(test)]
